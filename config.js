@@ -10,7 +10,15 @@ window.APP_CONFIG = {
   },
 
   // reCAPTCHA Enterprise site key (পরে যোগ হবে)
-  recaptchaSiteKey: ''
+  recaptchaSiteKey: '',
 
+  // ডাউনলোডের পেমেন্ট। দাম ও পদ্ধতি সাইটের #admin পাতা থেকেও বদলানো যায়।
+  payment: {
+    number: '01301015751',   // বিকাশ/নগদ নম্বর
+    mode: 'auto',            // 'auto' = আইডি দিলেই ডাউনলোড, 'approval' = আপনার অনুমোদনের পর
+    perQuestion: 1,          // প্রতি প্রশ্ন (টাকা)
+    minimum: 10,             // সর্বনিম্ন টাকা
+    subjects: {}             // আলাদা দাম, যেমন { 'গণিত': 2 }
+  }
   // সতর্কতা: Google AI Studio-র API key এই ফাইলে কখনো বসাবেন না।
 };
