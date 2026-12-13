@@ -110,7 +110,11 @@ body.previewing #view{display:block}body.previewing{overflow:hidden}
 <style>
 #paper,.pg{font-family:var(--bnf,'Hind Siliguri'),var(--arf,'Amiri'),sans-serif}
 .q[dir=rtl],h3[dir=rtl],#paper [dir=rtl],.pg [dir=rtl]{font-family:var(--arf,'Amiri'),serif}
-#auth{z-index:30!important}#toast{z-index:40}
+#auth{z-index:30!important}
+body.admin #app>:not(#admin):not(#warn){display:none!important}
+.adnav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;border-bottom:1px solid var(--line);margin-bottom:10px}.adnav button{white-space:nowrap}.adnav .on{background:var(--g);color:#fff}
+.stat{background:#eef6f2;border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--g)}
+#admin .btn{padding:6px 12px}#toast{z-index:40}
 #pay{display:none;position:fixed;inset:0;background:#0009;z-index:25;padding:16px;overflow:auto}
 .payno{font-size:22px;font-weight:700;letter-spacing:1px;text-align:center;background:#eef6f2;border-radius:10px;padding:8px;margin:8px 0}
 body.locked .pg::after{content:'নমুনা';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;color:#c0392b30;transform:rotate(-30deg);pointer-events:none}
@@ -165,7 +169,7 @@ body.locked .pg::after{content:'নমুনা';position:absolute;inset:0;displ
  <h3 id="faq">সাধারণ জিজ্ঞাসা</h3>
  <details><summary>টাকা লাগে?</summary>না, এখন বিনামূল্যে ব্যবহার করা যায়। প্রশ্ন সাজেস্টের দৈনিক সীমা আছে।</details>
  <details><summary>প্রশ্ন কি বোর্ডের বই থেকে হুবহু?</summary>না। এগুলো সাজেশন, তাই ব্যবহারের আগে বই মিলিয়ে উত্তর যাচাই করুন।</details>
- <details><summary>আমার প্রশ্ন কোথায় থাকে?</summary>আপনার এই ব্রাউজারেই সংরক্ষিত থাকে। ব্রাউজারের ডেটা মুছলে হারিয়ে যাবে।</details>
+ <details><summary>আমার প্রশ্ন কোথায় থাকে?</summary>আপনার প্রশ্নপত্র এই ব্রাউজারে থাকে। সাজেস্ট করা প্রশ্ন, আর শেয়ার চালু থাকলে আপনার লেখা প্রশ্ন, অন্য শিক্ষকদের জন্যও জমা রাখা হয়।</details>
  <section class="band"><b>আজই প্রথম প্রশ্নপত্রটি বানান</b><a class="btn main" href="#make">শুরু করুন</a></section>
  <footer>© ২০২৬ প্রশ্নঘর</footer>
 </div>
@@ -178,14 +182,32 @@ body.locked .pg::after{content:'নমুনা';position:absolute;inset:0;displ
  <p id="keyMsg"></p>
 </section>
 <section class="card noprint" id="admin" style="display:none">
- <b>অ্যাডমিন: পেমেন্ট ও দাম</b> <button id="adReload">রিফ্রেশ</button>
+ <div class="row" style="justify-content:space-between;margin:0"><b>⚙️ অ্যাডমিন প্যানেল</b><span><a class="btn" href="#">হোমে ফিরুন</a> <button id="adReload">রিফ্রেশ</button></span></div>
  <p id="adMsg"></p>
  <div id="adBody" style="display:none">
-  <label>পেমেন্ট পদ্ধতি<select id="adMode"><option value="auto">অটো (আইডি দিলেই ডাউনলোড)</option><option value="approval">আমার অনুমোদনের পর ডাউনলোড</option></select></label>
-  <div class="grid"><label>প্রতি প্রশ্নের দাম (টাকা)<input id="adRate" type="number" step="0.5" min="0"></label><label>সর্বনিম্ন টাকা<input id="adMin" type="number" min="0"></label></div>
-  <label>বিষয়ভিত্তিক দাম (প্রতি লাইনে: বিষয়=টাকা)<textarea id="adSubs" rows="4" placeholder="গণিত=2&#10;আরবি ১ম পত্র=1.5"></textarea></label>
-  <div class="row"><button class="pri" id="adSave">দাম ও পদ্ধতি সংরক্ষণ</button></div>
-  <div id="adList" style="margin-top:12px"></div>
+  <div class="adnav"><button data-tab="pay" class="on">💳 পেমেন্ট</button><button data-tab="price">💰 দাম</button><button data-tab="home">🏠 হোম পেইজ</button><button data-tab="add">➕ প্রশ্ন যোগ</button><button data-tab="bank">🗂️ প্রশ্নভাণ্ডার</button></div>
+  <div class="adtab" data-tab="pay"><div class="grid" id="adStats"></div><div id="adList" style="margin-top:12px"></div></div>
+  <div class="adtab" data-tab="price" hidden>
+   <label>পেমেন্ট পদ্ধতি<select id="adMode"><option value="auto">অটো (আইডি দিলেই ডাউনলোড)</option><option value="approval">আমার অনুমোদনের পর ডাউনলোড</option></select></label>
+   <div class="grid"><label>প্রতি প্রশ্নের দাম (টাকা)<input id="adRate" type="number" step="0.5" min="0"></label><label>সর্বনিম্ন টাকা<input id="adMin" type="number" min="0"></label></div>
+   <label>বিষয়ভিত্তিক দাম (প্রতি লাইনে: বিষয়=টাকা)<textarea id="adSubs" rows="4" placeholder="গণিত=2&#10;আরবি ১ম পত্র=1.5"></textarea></label>
+   <div class="row"><button class="pri" id="adSave">দাম ও পদ্ধতি সংরক্ষণ</button></div>
+  </div>
+  <div class="adtab" data-tab="home" hidden><div id="hmFields"></div>
+   <div class="row"><button class="pri" id="hmSave">হোম পেইজ সংরক্ষণ</button><button id="hmReset">আগের লেখা ফিরিয়ে আনুন</button></div>
+  </div>
+  <div id="adPick" hidden>
+   <div class="grid">
+    <label>বিভাগ<select id="aGroup"></select></label><label>শ্রেণি<select id="aCls"></select></label>
+    <label>বিষয়<select id="aSub"></select></label><label>অধ্যায়<input id="aChap" list="aChaps" placeholder="বেছে নিন বা লিখুন"><datalist id="aChaps"></datalist></label>
+    <label>কঠিনতা<select id="aLevel"><option>সহজ</option><option selected>মাঝারি</option><option>কঠিন</option><option>মিশ্র</option></select></label>
+    <label>ধরন<select id="aType"></select></label>
+    <label>ভাষা<select id="aLang"><option value="bn">বাংলা</option><option value="ar">আরবি</option><option value="en">ইংরেজি</option></select></label>
+   </div>
+   <div class="row"><button id="aGetChaps">📚 অধ্যায়ের তালিকা আনুন</button></div>
+  </div>
+  <div class="adtab" data-tab="add" hidden><textarea id="aText" rows="12"></textarea><div class="row"><button class="pri" id="aSave">ডেটাবেজে যোগ করুন</button></div><p id="aMsg"></p></div>
+  <div class="adtab" data-tab="bank" hidden><div class="row"><button class="pri" id="aShow">প্রশ্ন দেখুন</button></div><div id="aList"></div></div>
  </div>
 </section>
 <div class="card noprint" id="warn" style="display:none;background:#fff4d6;border-color:#e0b64a"></div>
@@ -200,6 +222,7 @@ body.locked .pg::after{content:'নমুনা';position:absolute;inset:0;displ
     <label>বিশেষ নির্দেশনা (ঐচ্ছিক)<input id="extra" placeholder="যেমন: বোর্ড পরীক্ষার ধাঁচে"></label>
     <label>প্রশ্নের ভাষা<select id="lang"><option value="auto">বিষয় অনুযায়ী</option><option value="bn">বাংলা</option><option value="ar">আরবি</option><option value="en">ইংরেজি</option></select></label>
   </div>
+  <label style="margin-top:8px"><input type="checkbox" id="fresh" style="width:auto"> জমা প্রশ্ন বাদ দিয়ে সব নতুন বানাও (সময় বেশি লাগে)</label>
   <div class="row"><button id="getChaps">📚 অধ্যায়ের তালিকা আনুন</button></div>
   <div class="chips" id="types" style="margin-top:8px"></div>
   <div class="row"><button class="pri" id="gen">✨ প্রশ্ন সাজেস্ট করুন</button></div>
@@ -207,9 +230,12 @@ body.locked .pg::after{content:'নমুনা';position:absolute;inset:0;displ
 
 <section class="card noprint">
   <b>নিজের প্রশ্ন লিখুন</b>
-  <textarea id="cq" rows="3" placeholder="প্রশ্ন লিখুন"></textarea>
-  <div class="grid"><label>উত্তর (ঐচ্ছিক)<input id="ca"></label><label>নম্বর<input id="cm" type="number" value="1"></label></div>
-  <label>ছবি (ঐচ্ছিক)<input id="ci" type="file" accept="image/*"></label>
+  <p style="margin:4px 0;font-size:13px">উপরে বাছাই করা শ্রেণি, বিষয়, অধ্যায় ও কঠিনতার অধীনে যোগ হবে।</p>
+  <label>প্রশ্নের ধরন<select id="ct"></select></label>
+  <textarea id="cq" rows="5"></textarea>
+  <div class="grid"><label>উত্তর (ঐচ্ছিক)<input id="ca"></label><label>নম্বর (ঐচ্ছিক)<input id="cm" type="number"></label></div>
+  <label>ছবি (ঐচ্ছিক, শেয়ার হবে না)<input id="ci" type="file" accept="image/*"></label>
+  <label><input type="checkbox" id="share" checked style="width:auto"> অন্য শিক্ষকদের জন্যও জমা রাখুন</label>
   <div class="row"><button id="addC">➕ যোগ করুন</button></div>
 </section>
 
@@ -310,7 +336,7 @@ function save(){store.set({paid:saved.paid,pending:saved.pending,page:saved.page
 
 function fill(sel,list){sel.innerHTML=list.map(x=>`<option>${esc(x)}</option>`).join('')}
 function setGroup(g){group=g;$('tabs').innerHTML=Object.keys(DB).map(k=>`<button class="${k===g?'on':''}">${k}</button>`).join('');
- [...$('tabs').children].forEach(b=>b.onclick=()=>setGroup(b.textContent));fill($('cls'),Object.keys(DB[g]));setCls();fillTypes()}
+ [...$('tabs').children].forEach(b=>b.onclick=()=>setGroup(b.textContent));fill($('cls'),Object.keys(DB[g]));setCls();fillTypes();if(typeof fillOwnTypes==='function'&&window.ownReady)fillOwnTypes()}
 function setCls(){fill($('sub'),DB[group][$('cls').value]);$('chap').value='';$('chaps').innerHTML=''}
 $('cls').onchange=setCls;$('sub').onchange=()=>{$('chap').value='';$('chaps').innerHTML='';
  if($('sub').value===OTHER){const v=(prompt('কিতাবের নাম লিখুন')||'').trim();if(v){const o=new Option(v,v);$('sub').add(o,0)}$('sub').selectedIndex=0}};
@@ -367,26 +393,41 @@ const fbReady=CFG.firebase?(async()=>{
 })().catch(e=>{console.warn(e);fbError=e.message;warn('লগইন ব্যবস্থা চালু হয়নি। ইন্টারনেট ও config.js দেখুন। '+e.message)}):Promise.resolve();
 // প্রশ্নভাণ্ডার: একবার তৈরি হওয়া প্রশ্ন জমা থাকে, পরে আবার ব্যবহার হয়
 const clean=v=>String(v).trim().toLowerCase().replace(/\s+/g,' ').slice(0,80);
-const bankKey=(t,lang)=>[group,$('cls').value,$('sub').value,$('chap').value,$('level').value,t,lang].map(clean).join('|');
+const keyFor=(g,c,sub,ch,l,t,lang)=>[g,c,sub,ch,l,t,lang].map(clean).join('|');
+const bankKey=(t,lang)=>keyFor(group,$('cls').value,$('sub').value,$('chap').value,$('level').value,t,lang);
 const sig=x=>clean(x.q||'')+JSON.stringify(x.pairs||'');
 const hash=v=>{let a=2166136261,b=5381;for(const c of v){const n=c.codePointAt(0);a=Math.imul(a^n,16777619);b=Math.imul(b,33)^n}return(a>>>0).toString(36)+(b>>>0).toString(36)};
-async function bankGet(key){
- if(!fb?.db)return[];
- try{const{fs,db}=fb,r=await timed(fs.getDocs(fs.query(fs.collection(db,'bank'),fs.where('key','==',key),fs.limit(60))),8000);
-  return r.docs.flatMap(d=>{try{const x=JSON.parse(d.data().data);delete x.img;return[x]}catch(e){return[]}})}
+async function bankDocs(key){
+ if(!fb?.db||!fb.au.currentUser)return[];
+ const{fs,db}=fb,p=key.split('|');
+ // অধ্যায় না দিলে ঐ বিষয়ের সব অধ্যায় থেকে খোঁজা হয়
+ const cond=p[3]?[fs.where('key','==',key),fs.limit(80)]:(a=>[fs.where('key','>=',a),fs.where('key','<',a+'\uf8ff'),fs.limit(300)])(p.slice(0,3).join('|')+'|');
+ try{const r=await timed(fs.getDocs(fs.query(fs.collection(db,'bank'),...cond)),8000);
+  return r.docs.flatMap(d=>{try{const v=d.data();if(!p[3]&&v.key){const q=v.key.split('|');if([4,5,6].some(i=>q[i]!==p[i]))return[]}return[{id:d.id,...JSON.parse(v.data)}]}catch(e){return[]}})}
  catch(e){console.warn(e);return[]}
 }
-function bankPut(key,list){
- if(!fb?.db)return;const{fs,db,au}=fb;
- for(const x of list){
-  const data=JSON.stringify({q:x.q,options:x.options,answer:x.answer,pairs:x.pairs,svg:x.svg});
-  if(data.length<6000)fs.setDoc(fs.doc(db,'bank',hash(key+sig(x))),{key,data,uid:au.currentUser.uid,at:fs.serverTimestamp()}).catch(e=>console.warn(e));
- }
+const bankGet=async key=>(await bankDocs(key)).map(({id,img,...x})=>x);
+async function bankPut(key,list,src='ai'){
+ if(!fb?.db||!fb.au.currentUser)return 0;const{fs,db,au}=fb;
+ const res=await Promise.allSettled(list.map(x=>{
+  const data=JSON.stringify({q:x.q,options:x.options,answer:x.answer,pairs:x.pairs,svg:x.svg,src});
+  if(data.length>=6000)return Promise.reject(Error('বড়'));
+  return timed(fs.setDoc(fs.doc(db,'bank',hash(key+sig(x))),{key,data,uid:au.currentUser.uid,at:fs.serverTimestamp()}),15000);
+ }));
+ return res.filter(v=>v.status==='fulfilled').length;
+}
+// অধ্যায়ের নাম সবার জন্য একই রাখতে তালিকাটিও জমা থাকে
+const chapKey=(g,c,sub)=>keyFor(g,c,sub,'-','-','chapters','-');
+async function chapterList(g,c,sub,prompt){
+ const key=chapKey(g,c,sub),old=(await bankDocs(key))[0]?.list;if(old?.length)return old;
+ const a=parseArr(await askAI(prompt)).map(String);
+ if(fb?.au.currentUser){const{fs,db,au}=fb;fs.setDoc(fs.doc(db,'bank',hash(key)),{key,data:JSON.stringify({list:a}),uid:au.currentUser.uid,at:fs.serverTimestamp()}).catch(e=>console.warn(e))}
+ return a;
 }
 async function firebaseAI(prompt){
  note('প্রশ্ন তৈরি হচ্ছে…');let last;
- for(const id of ['gemini-3.8-flash','gemini-3.5-flash-lite']){
-  try{return(await timed(fb.ai.getGenerativeModel(fb.inst,{model:id,generationConfig:{responseMimeType:'application/json'}}).generateContent(prompt),90000)).response.text()}catch(e){console.warn(e);last=e}
+ for(const [id,ms] of [['gemini-3.5-flash-lite',30000],['gemini-3.8-flash',60000]]){
+  try{return(await timed(fb.ai.getGenerativeModel(fb.inst,{model:id,generationConfig:{responseMimeType:'application/json'}}).generateContent(prompt),ms)).response.text()}catch(e){console.warn(e);last=e}
  }
  throw last;
 }
@@ -433,7 +474,7 @@ function langRule(l){
 const svgURL=s=>{if(!/^\s*<svg/i.test(s||''))return'';if(!s.includes('xmlns='))s=s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)};
 
 $('getChaps').onclick=async()=>{if(!await allowed())return;const b=$('getChaps');b.disabled=true;toast('অধ্যায় আনা হচ্ছে…');note=toast;
- try{const a=parseArr(await askAI(context()+' অধ্যায়গুলোর নাম ক্রমানুসারে শুধু JSON string array হিসেবে দাও।'));
+ try{const a=await chapterList(group,$('cls').value,$('sub').value,context()+' অধ্যায়গুলোর নাম ক্রমানুসারে শুধু JSON string array হিসেবে দাও।');
   $('chaps').innerHTML=a.map(x=>`<option value="${esc(x)}">`).join('');$('chap').value=a[0]||'';toast('অধ্যায় ঘরে তালিকা পাবেন। বইয়ের সূচিপত্রের সাথে মিলিয়ে নিন।')}
  catch(e){warn(why(e),true);toast('তালিকা আনা যায়নি। অধ্যায়ের নাম নিজে লিখুন।')}
  b.disabled=false};
@@ -464,20 +505,25 @@ ${early_()?'শিশুদের জন্য খুব ছোট ও সহজ
  note=m=>b.textContent=m;
  const lang=qLang();
  let done=0,failed=null;const missing=[];
- for(const t of types){
-  const k=t==='pic'?Math.min(n,2):['creative','essay','qawmi'].includes(t)?Math.min(n,3):Math.min(n,8);
+ let ready=0;const progress=()=>b.textContent=`প্রশ্ন তৈরি হচ্ছে… ${bn(ready)}/${bn(types.length)}`;
+ note=progress;progress();
+ const useBank=!$('extra').value.trim(),fresh=$('fresh').checked;
+ const put=(list,t)=>{const before=items.length;list.forEach(x=>add({...x,type:t,lang,marks:undefined}));done+=items.length-before;save();render()};
+ await Promise.all(types.map(async t=>{
+  const k=t==='pic'?Math.min(n,2):['creative','essay','qawmi'].includes(t)?Math.min(n,3):Math.min(n,8),need=t==='match'?1:k;
   try{
-   const get=async()=>{const a=parseArr(await askAI(make(t,k))).map(x=>t==='qawmi'&&x?compose(x,lang):x).filter(x=>x&&(x.q||x.pairs));if(!a.length)throw Error('খালি উত্তর');return a};
-   // বিশেষ নির্দেশনা থাকলে ভাণ্ডার ব্যবহার হয় না
-   const key=bankKey(t,lang),useBank=!$('extra').value.trim(),need=t==='match'?1:k;
-   const used=new Set(items.map(sig)),pool=useBank?shuffle((await bankGet(key)).filter(x=>!used.has(sig(x)))):[];
-   let a;
-   if(pool.length>=(t==='match'?3:need*2))a=pool.slice(0,need);
-   else try{try{a=await get()}catch(e){console.warn(e);a=await get()}if(useBank)bankPut(key,a)}
-   catch(e){if(!pool.length)throw e;a=pool.slice(0,need)}
-   const before=items.length;a.forEach(x=>add({...x,type:t,lang,marks:undefined}));done+=items.length-before;save();render();
+   const key=bankKey(t,lang),used=new Set(items.map(sig));
+   const have=useBank&&!fresh?shuffle((await bankGet(key)).filter(x=>!used.has(sig(x)))).slice(0,need):[];
+   if(have.length)put(have,t);
+   const more=need-have.length;
+   if(more>0){
+    const get=async()=>{const a=parseArr(await askAI(make(t,t==='match'?k:more))).map(x=>t==='qawmi'&&x?compose(x,lang):x).filter(x=>x&&(x.q||x.pairs));if(!a.length)throw Error('খালি উত্তর');return a};
+    let a;try{a=await get()}catch(e){console.warn(e);await sleep(4000);a=await get()}
+    put(a.slice(0,more),t);if(useBank)bankPut(key,a);
+   }
   }catch(e){console.warn(e);failed=e;missing.push(t)}
- }
+  ready++;progress();
+ }));
  if(failed){
   warn(why(failed),true);
   const a=offline(missing,n);a.forEach(x=>add(x));
@@ -511,10 +557,38 @@ function offline(types,n){
  return out;
 }
 
+// লেখা থেকে প্রশ্ন: ফাঁকা লাইনে আলাদা প্রশ্ন, "-" দিয়ে অপশন, "উত্তর:" দিয়ে উত্তর, মিলকরণে "বাম = ডান"
+function parseManual(type,text){
+ if(type==='match'){const pairs=text.split('\n').map(l=>l.split('=').map(v=>v.trim())).filter(p=>p[0]&&p[1]);return pairs.length>1?[{q:'',pairs}]:[]}
+ return text.split(/\n\s*\n/).map(block=>{
+  const q=[],options=[];let answer='';
+  for(const line of block.split('\n').map(v=>v.trim()).filter(Boolean)){
+   const m=line.match(/^(?:উত্তর|answer|الإجابة|الجواب)\s*[:：]\s*(.*)$/i);
+   if(m)answer=m[1];else if(type==='mcq'&&/^[-•*]\s*/.test(line))options.push(line.replace(/^[-•*]\s*/,''));else q.push(line);
+  }
+  return{q:q.join('\n'),answer,...(options.length?{options}:{})};
+ }).filter(x=>x.q);
+}
+const HINT={mcq:'প্রশ্ন\n- অপশন ১\n- অপশন ২\n- অপশন ৩\n- অপশন ৪\nউত্তর: অপশন ১',match:'বাম = ডান\nবাম = ডান\nবাম = ডান'};
+const hint=t=>HINT[t]||'প্রশ্ন\nউত্তর: ...\n\n(একাধিক প্রশ্নের মাঝে একটি ফাঁকা লাইন দিন)';
+const langOf=(x,fallback)=>hasArabic(x.q||(x.pairs||[]).map(p=>p[0]).join(' '))?'ar':fallback;
+function fillOwnTypes(){const q=group===QAWMI,cur=$('ct').value;
+ $('ct').innerHTML=Object.entries(TYPES).filter(([k])=>k!=='pic'&&(q||!QTYPES.includes(k))).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+'<option value="custom">অন্যান্য (শেয়ার হবে না)</option>';
+ $('ct').value=cur||'short';if(!$('ct').value)$('ct').value='short';$('cq').placeholder=hint($('ct').value)}
+$('ct').onchange=()=>$('cq').placeholder=hint($('ct').value);
 $('addC').onclick=async()=>{
- const q=$('cq').value.trim(),f=$('ci').files[0];if(!q&&!f)return toast('প্রশ্ন লিখুন বা ছবি দিন');
+ const t=$('ct').value,text=$('cq').value.trim(),f=$('ci').files[0];
+ let list=parseManual(t,text);if(!list.length&&f&&t!=='match')list=[{q:'',answer:''}];
+ if(!list.length)return toast(t==='match'?'অন্তত দুটি জোড়া "বাম = ডান" আকারে লিখুন':'প্রশ্ন লিখুন বা ছবি দিন');
  let img='';if(f)try{img=await shrink(f)}catch(e){return toast('ছবিটি খোলা যায়নি')}
- add({type:'custom',q,answer:$('ca').value,marks:+$('cm').value||1,img});$('cq').value=$('ca').value=$('ci').value='';save();render()};
+ list.forEach((x,i)=>{if(!x.answer)x.answer=$('ca').value.trim();add({...x,type:t,lang:langOf(x,qLang()),marks:$('cm').value?+$('cm').value:undefined,img:i?'':img})});
+ $('cq').value=$('ca').value=$('ci').value='';save();render();
+ const share=list.filter(x=>x.q||x.pairs);
+ if($('share').checked&&t!=='custom'&&!f&&fb?.au.currentUser){
+  let ok=0;for(const x of share)ok+=await bankPut(bankKey(t,langOf(x,qLang())),[x],'user');
+  toast(ok?bn(list.length)+'টি যোগ হয়েছে ও জমা থাকল':'পাতায় যোগ হয়েছে (ভাণ্ডারে নতুন কিছু জমা হয়নি)');
+ }else toast(bn(list.length)+'টি প্রশ্ন যোগ হয়েছে');
+};
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const k=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};i.onerror=no;i.src=u})}
 
 const AR_HEAD={mcq:'اختر الإجابة الصحيحة',blank:'املأ الفراغ',match:'صِلْ بين العمودين',tf:'ضع علامة الصواب أو الخطأ',one:'أجب بكلمة واحدة',short:'أجب باختصار',creative:'السؤال الإبداعي',essay:'أجب بالتفصيل',pic:'انظر إلى الصورة ثم أجب',qawmi:'أجب عن الأسئلة التالية',masala:'اذكر المسألة مع الدليل',tahqiq:'حقق ورَكِّب',custom:'أسئلة أخرى'};
@@ -658,11 +732,49 @@ async function loadAdmin(){
   const rows=res.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0));
   $('adList').innerHTML=rows.map(p=>`<div class="card" data-trx="${esc(p.id)}"><b>${esc(p.id)}</b> — ${bn(p.amount)} টাকা (${esc(p.method)})<br><small>${esc(p.sender)} • ${esc(p.email)}<br>${esc(p.subject)} • ${bn(p.count)}টি প্রশ্ন • ${p.status==='auto'?'অটো ডাউনলোড হয়েছে':'অনুমোদনের অপেক্ষায়'}</small>
    <div class="row"><button class="pri" data-st="approved">✔ ${p.status==='auto'?'টাকা পেয়েছি':'অনুমোদন'}</button><button data-st="rejected">✕ বাতিল</button></div></div>`).join('')||'<p>নতুন কোনো পেমেন্ট নেই।</p>';
+  const got=rows.filter(p=>p.status!=='pending').reduce((a,p)=>a+Number(p.amount||0),0),wait=rows.filter(p=>p.status==='pending').length;
+  $('adStats').innerHTML=`<div class="stat"><b>${bn(got)} ৳</b><small>তালিকার অটো পেমেন্ট</small></div><div class="stat"><b>${bn(wait)}</b><small>অনুমোদনের অপেক্ষায়</small></div>`;
+  await loadHome();fillHomeForm(HOME);
   $('adBody').style.display='block';msg('');
  }catch(e){console.warn(e);const u=fb.au.currentUser;
   msg(e.code==='permission-denied'?`অ্যাডমিন অনুমতি পাওয়া যায়নি। আপনি লগইন করেছেন: ${u.email}${u.emailVerified?'':' (ইমেইল যাচাই করা নেই, Google দিয়ে প্রবেশ করুন)'}। Firestore Rules-এ ঠিক এই ইমেইলটি বসিয়ে Publish করুন, তারপর "রিফ্রেশ" চাপুন।`:'লোড করা যায়নি ('+u.email+'): '+e.message)}
 }
 $('adReload').onclick=loadAdmin;
+document.querySelector('.adnav').onclick=e=>{
+ const t=e.target.dataset.tab;if(!t)return;
+ document.querySelectorAll('.adnav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+ document.querySelectorAll('.adtab').forEach(d=>d.hidden=d.dataset.tab!==t);$('adPick').hidden=!['add','bank'].includes(t);
+};
+$('hmSave').onclick=async()=>{
+ const data=Object.fromEntries(HFIELDS.map(([k])=>[k,$('hm_'+k).value.trim()]));
+ try{await timed(fb.fs.setDoc(fb.fs.doc(fb.db,'settings','home'),data),15000);applyHome(data);toast('হোম পেইজ সংরক্ষণ হয়েছে')}catch(e){toast('সংরক্ষণ করা যায়নি')}
+};
+$('hmReset').onclick=()=>{fillHomeForm(HDEF);toast('আগের লেখা বসানো হলো। সংরক্ষণ চাপুন।')};
+
+const aKey=()=>keyFor($('aGroup').value,$('aCls').value,$('aSub').value,$('aChap').value,$('aLevel').value,$('aType').value,$('aLang').value);
+function aSubs(){fill($('aSub'),DB[$('aGroup').value][$('aCls').value].filter(v=>v!==OTHER));aClear()}
+function aClear(){$('aChap').value='';$('aChaps').innerHTML='';$('aList').innerHTML='';$('aLang').value=/আরবি/.test($('aSub').value)?'ar':/^ইংরেজি/.test($('aSub').value)?'en':'bn'}
+function aCls(){const g=$('aGroup').value;fill($('aCls'),Object.keys(DB[g]));aSubs();
+ $('aType').innerHTML=Object.entries(TYPES).filter(([k])=>k!=='pic'&&(g===QAWMI||!QTYPES.includes(k))).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('aText').placeholder=hint($('aType').value)}
+fill($('aGroup'),Object.keys(DB));aCls();
+$('aGroup').onchange=aCls;$('aCls').onchange=aSubs;$('aSub').onchange=aClear;$('aType').onchange=()=>{$('aText').placeholder=hint($('aType').value);$('aList').innerHTML=''};
+$('aGetChaps').onclick=async()=>{const b=$('aGetChaps');b.disabled=true;
+ try{const g=$('aGroup').value,a=await chapterList(g,$('aCls').value,$('aSub').value,`বাংলাদেশের ${g} ধারা, শ্রেণি: ${$('aCls').value}, বিষয়: ${$('aSub').value}। অধ্যায়গুলোর নাম ক্রমানুসারে শুধু JSON string array হিসেবে দাও।`);
+  $('aChaps').innerHTML=a.map(x=>`<option value="${esc(x)}">`).join('');toast('অধ্যায় ঘরে চাপ দিয়ে বেছে নিন')}catch(e){toast('তালিকা আনা যায়নি')}
+ note=()=>{};b.disabled=false};
+$('aSave').onclick=async()=>{
+ const list=parseManual($('aType').value,$('aText').value.trim());if(!list.length)return $('aMsg').textContent='লেখার ধরন ঠিক নেই। ঘরের নমুনা দেখুন।';
+ $('aSave').disabled=true;$('aMsg').textContent='জমা হচ্ছে…';
+ const ok=await bankPut(aKey(),list,'admin');
+ $('aMsg').textContent=`${bn(list.length)}টির মধ্যে ${bn(ok)}টি জমা হয়েছে।`+(ok<list.length?' বাকিগুলো আগে থেকে আছে, অথবা খুব বড়।':'');
+ if(ok===list.length)$('aText').value='';$('aSave').disabled=false;
+};
+$('aShow').onclick=async()=>{
+ $('aList').textContent='লোড হচ্ছে…';const list=await bankDocs(aKey());
+ $('aList').innerHTML=list.map(x=>`<div class="card" data-id="${esc(x.id)}"><small>${x.src==='admin'?'অ্যাডমিন':x.src==='user'?'ব্যবহারকারী':'স্বয়ংক্রিয়'}</small><div style="white-space:pre-wrap">${esc(x.q||(x.pairs||[]).map(p=>p.join(' = ')).join('\n'))}</div>${x.options?`<small>${x.options.map(esc).join(' • ')}</small><br>`:''}<small>উত্তর: ${esc(x.answer||'—')}</small><div class="row"><button data-del>🗑️ মুছুন</button></div></div>`).join('')||'<p>এই বাছাইয়ে কোনো প্রশ্ন নেই।</p>';
+};
+$('aList').onclick=async e=>{if(!e.target.matches('[data-del]')||!confirm('প্রশ্নটি মুছবেন?'))return;const c=e.target.closest('[data-id]');
+ try{await timed(fb.fs.deleteDoc(fb.fs.doc(fb.db,'bank',c.dataset.id)),15000);c.remove()}catch(err){toast('মোছা যায়নি')}};
 $('adList').onclick=async e=>{
  const b=e.target.closest('[data-st]');if(!b)return;const card=b.closest('[data-trx]');
  try{await timed(fb.fs.updateDoc(fb.fs.doc(fb.db,'payments',card.dataset.trx),{status:b.dataset.st}),15000);card.remove();toast('সংরক্ষণ হয়েছে')}catch(e){toast('সংরক্ষণ করা যায়নি')}
@@ -766,13 +878,39 @@ $('google').onclick=()=>tryAuth(()=>fb.auth.signInWithPopup(fb.au,new fb.auth.Go
 $('forgot').onclick=()=>tryAuth(async()=>{const m=$('email').value.trim();if(!m){$('authMsg').textContent='আগে ইমেইল লিখুন।';return}await fb.auth.sendPasswordResetEmail(fb.au,m);$('authMsg').textContent='অ্যাকাউন্ট থাকলে ইমেইলে লিংক পাঠানো হয়েছে।'});
 
 setGroup('স্কুল');render();
+window.ownReady=true;fillOwnTypes();
+
+// ---------- হোম পেইজের লেখা (অ্যাডমিন বদলাতে পারেন) ----------
+const q1=v=>document.querySelector(v),lines=v=>esc(v).replace(/\n/g,'<br>');
+const HFIELDS=[['notice','ঘোষণা (খালি রাখলে দেখাবে না)'],['badge','ব্যানারের ছোট লেখা'],['title1','বড় শিরোনাম, প্রথম অংশ'],['title2','বড় শিরোনাম, রঙিন অংশ'],['sub','ব্যানারের বিবরণ',3],['button','ব্যানারের বোতাম'],['divisions','বিভাগ অংশের শিরোনাম'],['steps','ধাপ অংশের শিরোনাম'],['features','সুবিধা অংশের শিরোনাম'],['faqTitle','জিজ্ঞাসা অংশের শিরোনাম'],['faq','জিজ্ঞাসা (প্রতি লাইনে: প্রশ্ন | উত্তর)',6],['band','নিচের আহ্বান'],['footer','সবার নিচের লেখা',2]];
+const SEL={badge:'.hero em',sub:'.hero p',button:'.hero .btn.main',divisions:'#divisions',steps:'#steps',features:'#features',faqTitle:'#faq',band:'.band b',footer:'#home footer'};
+q1('.hero').insertAdjacentHTML('beforebegin','<div id="notice" class="card" style="display:none;background:#fff4d6;text-align:center"></div>');
+const HDEF={notice:'',title1:q1('.hero h2').firstChild.textContent.trim(),title2:q1('.hero h2 span').textContent,
+ faq:[...document.querySelectorAll('#home details')].map(d=>d.firstElementChild.textContent+' | '+d.lastChild.textContent.trim()).join('\n')};
+for(const k in SEL)HDEF[k]=q1(SEL[k]).textContent.trim();
+let HOME={...HDEF};
+function applyHome(d){
+ HOME={...HDEF,...d};try{localStorage.setItem('pghome',JSON.stringify(d))}catch(e){}
+ for(const k in SEL)q1(SEL[k]).innerHTML=lines(HOME[k]);
+ q1('.hero h2').innerHTML=`${esc(HOME.title1)}<br><span>${esc(HOME.title2)}</span>`;
+ $('notice').innerHTML=lines(HOME.notice);$('notice').style.display=HOME.notice?'block':'none';
+ document.querySelectorAll('#home details').forEach(e=>e.remove());
+ q1('.band').insertAdjacentHTML('beforebegin',HOME.faq.split('\n').filter(l=>l.trim()).map(l=>{const[a,...b]=l.split('|');return`<details><summary>${esc(a.trim())}</summary>${esc(b.join('|').trim())}</details>`}).join(''));
+}
+async function loadHome(){
+ await fbReady;if(!fb?.db)return;
+ try{const d=(await timed(fb.fs.getDoc(fb.fs.doc(fb.db,'settings','home')),8000)).data();if(d)applyHome(d)}catch(e){console.warn(e)}
+}
+function fillHomeForm(d){$('hmFields').innerHTML=HFIELDS.map(([k,label,rows])=>`<label>${label}${rows?`<textarea id="hm_${k}" rows="${rows}">${esc(d[k])}</textarea>`:`<input id="hm_${k}" value="${esc(d[k])}">`}</label>`).join('')}
+try{const c=JSON.parse(localStorage.getItem('pghome'));if(c)applyHome(c)}catch(e){}
+loadHome();
 const menu=open=>{$('menu').classList.toggle('open',open);$('burger').setAttribute('aria-expanded',open)};
 $('burger').onclick=()=>menu(!$('menu').classList.contains('open'));
 document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();menu(false);
  if(location.hash)history.pushState(null,'',location.pathname+location.search);route();
  if(a.dataset.go!=='top')$(a.dataset.go).scrollIntoView({behavior:'smooth'})});
 document.querySelectorAll('nav .cta').forEach(a=>a.addEventListener('click',()=>menu(false)));
-const route=()=>{document.body.classList.toggle('making',['#make','#setup','#admin'].includes(location.hash));$('setup').style.display=location.hash==='#setup'?'block':'none';$('admin').style.display=location.hash==='#admin'?'block':'none';if(location.hash==='#admin')loadAdmin();scrollTo(0,0)};
+const route=()=>{document.body.classList.toggle('admin',location.hash==='#admin');document.body.classList.toggle('making',['#make','#setup','#admin'].includes(location.hash));$('setup').style.display=location.hash==='#setup'?'block':'none';$('admin').style.display=location.hash==='#admin'?'block':'none';if(location.hash==='#admin')loadAdmin();scrollTo(0,0)};
 $('keySave').onclick=async()=>{
  const k=$('key').value.trim();if(!k)return toast('key বসান');
  try{localStorage.setItem('pgk',k)}catch(e){return toast('সংরক্ষণ করা যায়নি')}
