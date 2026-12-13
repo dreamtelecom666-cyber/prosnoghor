@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>প্রশ্নঘর – স্মার্ট প্রশ্নপত্র মেকার</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&family=Amiri&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;700&family=Noto+Serif+Bengali:wght@400;700&family=Tiro+Bangla&family=Baloo+Da+2:wght@400;700&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Scheherazade+New:wght@400;700&family=Lateef&display=swap" rel="stylesheet">
 <script src="https://js.puter.com/v2/" defer></script>
 <style>
 :root{--g:#0f6b4f;--bg:#f2f6f4;--line:#d5e0da}
@@ -56,11 +56,72 @@ details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:
 footer{text-align:center;color:#4c5f56;font-size:14px;padding:24px 0}
 #app{display:none}body.making #app{display:block}body.making #home{display:none}
 @media(max-width:620px){.three{grid-template-columns:1fr}}
-@media print{#home,#app{display:block}#home,header,.noprint,.tools,#toast,.practice{display:none!important}body{background:#fff}main{max-width:none;padding:0}#paper{border:0;padding:0}@page{size:A4;margin:14mm}}
+header{padding:10px 14px;box-shadow:0 2px 12px #0003}
+.logo{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:700}
+.logo i{font-style:normal;background:#f4b63f;color:#1d1a10;border-radius:10px;padding:2px 9px;font-size:18px}
+nav{display:flex;gap:4px;align-items:center}nav a{padding:6px 11px;border-radius:20px}nav a:hover{background:#ffffff22}
+nav .cta{background:#f4b63f;color:#1d1a10;font-weight:700}
+.hbtns{display:flex;gap:6px}#burger{display:none;background:transparent;color:#fff;border-color:#fff6;padding:4px 12px}
+@media(max-width:760px){#burger{display:block}nav{display:none;position:absolute;top:100%;left:0;right:0;background:#0d5c44;flex-direction:column;align-items:stretch;padding:8px 14px 14px;box-shadow:0 8px 16px #0004}nav.open{display:flex}nav a{padding:10px 12px}nav .cta{text-align:center}}
+.hero{padding:42px 18px;position:relative;overflow:hidden}
+.hero em{font-style:normal;background:#ffffff22;padding:4px 14px;border-radius:20px;font-size:14px}
+.hero h2{margin-top:14px}.hero p{max-width:520px;margin:0 auto 18px;opacity:.92}
+.btn.ghost{background:transparent;color:#fff;border-color:#fff8;margin-top:8px}
+#home h3{scroll-margin-top:80px}
+.three>*{border-top:4px solid var(--g);box-shadow:0 3px 10px #0f6b4f12;text-align:center}
+.three i{font-style:normal;font-size:30px;display:block}
+.num i{width:44px;height:44px;line-height:44px;border-radius:50%;background:var(--g);color:#fff;font-size:20px;margin:0 auto 6px}
+.pick{text-align:center}.pick u{display:inline-block;margin-top:8px;text-decoration:none;color:var(--g);font-weight:700}
+.band{margin-top:24px;background:#0a4a37;color:#fff;border-radius:18px;padding:22px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;font-size:19px}
+
+.q[dir=rtl],h3[dir=rtl]{font-family:'Amiri',serif;line-height:1.9;text-align:right}
+.q[dir=rtl] .opts{padding:0 22px 0 0}.q[dir=rtl] table.m{margin:0 22px 0 0}.q[dir=rtl] .ans{padding:0 22px 0 0}
+.opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+#view{display:none;position:fixed;inset:0;z-index:20;background:#59635f;overflow:auto;padding:0 8px 24px}
+body.previewing #view{display:block}body.previewing{overflow:hidden}
+.bar{position:sticky;top:0;left:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:#17231e;color:#fff;padding:8px;margin:0 -8px 12px;z-index:2;font-size:14px}
+.sheet{display:flex;margin:0 auto 14px;background:#fff;color:#000;width:max-content;box-shadow:0 4px 14px #0005;-webkit-text-size-adjust:none;text-size-adjust:none}
+.pg{position:relative;overflow:hidden;background:#fff}
+.sheet .pg+.pg{border-left:1px dashed #bbb}
+.pbody{height:100%;display:flex;flex-direction:column}
+.cols{flex:1;min-height:0;display:grid;grid-template-rows:100%;column-gap:7mm}
+.col{min-width:0;min-height:0;overflow:hidden}
+.col.rule+.col.rule{border-left:1px solid #555;padding-left:3.5mm;margin-left:-3.5mm}
+.blk{display:flow-root}
+.pg .head{text-align:center;border-bottom:2px solid #000;margin-bottom:3mm;padding-bottom:2mm}
+.pg h2,.pg h3{margin:0}.pg h2{font-size:1.45em}.pg .head h3{font-size:1.2em}.pg h3{font-size:1.08em}
+.pg .q{margin:0 0 var(--qgap) 0}.pg .q img{max-width:100%;max-height:45mm;margin:2mm auto}
+.pg .opts{gap:0 12px;padding-left:1.6em}.pg table.m{margin-left:1.6em;max-width:calc(100% - 1.6em)}.pg table.m td{padding:1px 10px}
+.pg .ans{color:#000;font-style:italic;font-size:.9em}
+.pno{position:absolute;left:0;right:0;bottom:2mm;text-align:center;font-size:9pt}
+@media print{
+ .noprint,header,#home,.tools,#toast,.practice{display:none!important}
+ #app{display:block}body{background:#fff}main{max-width:none;padding:0}#paper{border:0;padding:0}
+ body.previewing{overflow:visible}
+ body.previewing>*:not(#view){display:none!important}
+ body.previewing #view{position:static;padding:0;background:#fff;overflow:visible}
+ .bar{display:none}
+ .sheet{zoom:1!important;margin:0;box-shadow:none;break-after:page}.sheet:last-child{break-after:auto}
+ .sheet .pg+.pg{border-left:0}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
+<style>
+#paper,.pg{font-family:var(--bnf,'Hind Siliguri'),var(--arf,'Amiri'),sans-serif}
+.q[dir=rtl],h3[dir=rtl],#paper [dir=rtl],.pg [dir=rtl]{font-family:var(--arf,'Amiri'),serif}
+#auth{z-index:30!important}#toast{z-index:40}
+#pay{display:none;position:fixed;inset:0;background:#0009;z-index:25;padding:16px;overflow:auto}
+.payno{font-size:22px;font-weight:700;letter-spacing:1px;text-align:center;background:#eef6f2;border-radius:10px;padding:8px;margin:8px 0}
+body.locked .pg::after{content:'নমুনা';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;color:#c0392b30;transform:rotate(-30deg);pointer-events:none}
+@media print{#pay{display:none!important}body.locked>*{display:none!important}body.locked::after{content:'ডাউনলোড করতে আগে পেমেন্ট করুন';display:block;padding:40px;font-size:20px}}
+</style>
+<style id="pagecss"></style>
 </head>
 <body>
-<header><a href="#"><h1>প্রশ্নঘর</h1></a><div style="display:flex;gap:6px"><button class="btn" id="authBtn" style="display:none">লগইন</button><a class="btn main" href="#make">প্রশ্ন বানান</a></div></header>
+<header><a href="#" class="logo" data-go="top"><i>প্র</i><span>প্রশ্নঘর</span></a>
+<nav id="menu"><a href="#" data-go="top">হোম</a><a href="#" data-go="divisions">বিভাগ</a><a href="#" data-go="steps">ব্যবহারবিধি</a><a href="#" data-go="features">সুবিধা</a><a href="#" data-go="faq">জিজ্ঞাসা</a><a href="#make" class="cta">প্রশ্ন বানান</a></nav>
+<div class="hbtns"><button class="btn" id="authBtn" style="display:none">লগইন</button><button id="burger" aria-label="মেনু" aria-expanded="false">☰</button></div></header>
 <div id="auth" class="noprint" style="display:none;position:fixed;inset:0;background:#0009;z-index:8;padding:16px;overflow:auto">
  <form class="card" id="authForm" style="max-width:380px;margin:40px auto">
   <div class="row" style="justify-content:space-between;margin:0"><b id="authTitle">লগইন</b><button type="button" id="authClose">✕</button></div>
@@ -74,32 +135,37 @@ footer{text-align:center;color:#4c5f56;font-size:14px;padding:24px 0}
 </div>
 <div id="home">
  <section class="hero">
-  <h2>প্রশ্নপত্র বানান<br><span>কয়েক ধাপেই</span></h2>
-  <p>স্কুল, মাদ্রাসা ও টেকনিক্যাল শিক্ষকদের জন্য। শ্রেণি, বিষয় ও অধ্যায় বেছে নিন, তারপর প্রিন্ট করুন।</p>
-  <a class="btn main" href="#make">বিনামূল্যে শুরু করুন</a>
+  <em>স্কুল • মাদ্রাসা • টেকনিক্যাল</em>
+  <h2>সুন্দর প্রশ্নপত্র<br><span>তৈরি করুন কয়েক মিনিটে</span></h2>
+  <p>শ্রেণি, বিষয় ও অধ্যায় বেছে নিন, প্রশ্ন সাজান, তারপর পছন্দের কাগজে বা বুকলেটে প্রিন্ট করুন।</p>
+  <div><a class="btn main" href="#make">প্রশ্ন বানান →</a> <a class="btn ghost" href="#" data-go="steps">কীভাবে কাজ করে</a></div>
  </section>
- <h3>কোন বিভাগের প্রশ্ন?</h3>
+ <h3 id="divisions">আপনার বিভাগ বেছে নিন</h3>
  <div class="three">
-  <button class="pick" data-g="স্কুল"><b>🏫 স্কুল</b><small>প্লে থেকে দ্বাদশ শ্রেণি</small></button>
-  <button class="pick" data-g="মাদ্রাসা"><b>🕌 মাদ্রাসা</b><small>ইবতেদায়ি, দাখিল ও আলিম</small></button>
-  <button class="pick" data-g="টেকনিক্যাল"><b>🛠️ টেকনিক্যাল</b><small>ভোকেশনাল ও বিএম</small></button>
+  <button class="pick" data-g="স্কুল"><i>🏫</i><b>স্কুল</b><small>প্লে থেকে দ্বাদশ শ্রেণি</small><u>শুরু করুন →</u></button>
+  <button class="pick" data-g="মাদ্রাসা"><i>🕌</i><b>মাদ্রাসা</b><small>ইবতেদায়ি, দাখিল ও আলিম</small><u>শুরু করুন →</u></button>
+  <button class="pick" data-g="টেকনিক্যাল"><i>🛠️</i><b>টেকনিক্যাল</b><small>ভোকেশনাল ও বিএম</small><u>শুরু করুন →</u></button>
  </div>
- <h3>তিন ধাপে প্রশ্নপত্র</h3>
+ <h3 id="steps">তিন ধাপে প্রশ্নপত্র</h3>
+ <div class="three num">
+  <div><i>১</i><b>বেছে নিন</b><small>শ্রেণি, বিষয়, অধ্যায় ও কঠিনতা</small></div>
+  <div><i>২</i><b>সাজান</b><small>প্রশ্ন বদলান, সরান বা নিজের প্রশ্ন যোগ করুন</small></div>
+  <div><i>৩</i><b>প্রিন্ট করুন</b><small>প্রিভিউ দেখে প্রিন্ট, PDF বা Word নিন</small></div>
+ </div>
+ <h3 id="features">যা যা পাবেন</h3>
  <div class="three">
-  <div><b>১. বেছে নিন</b><small>শ্রেণি, বিষয়, অধ্যায় ও কঠিনতা</small></div>
-  <div><b>২. সাজান</b><small>সাজেস্ট করা প্রশ্ন বদলান বা নিজের প্রশ্ন যোগ করুন</small></div>
-  <div><b>৩. প্রিন্ট করুন</b><small>প্রিন্ট, PDF বা Word ফাইল নিন</small></div>
+  <div><i>📝</i><b>নানা ধরনের প্রশ্ন</b><small>MCQ, শূন্যস্থান, মিলকরণ, সৃজনশীল ও আরও</small></div>
+  <div><i>🌙</i><b>আরবি প্রশ্ন</b><small>ডান থেকে বাম লেখা ও আরবি সংখ্যা</small></div>
+  <div><i>📖</i><b>বুকলেট ও কলাম</b><small>A4, A5, Legal, ১–৩ কলাম</small></div>
+  <div><i>🖼️</i><b>ছবিসহ প্রশ্ন</b><small>চিত্রভিত্তিক প্রশ্ন ও নিজের ছবি</small></div>
+  <div><i>✅</i><b>উত্তরপত্র</b><small>এক চাপে উত্তরসহ কপি</small></div>
+  <div><i>🧒</i><b>শিশুদের অনুশীলন</b><small>আঙুল দিয়ে লিখে উত্তর দেওয়া</small></div>
  </div>
- <h3>যা যা পাবেন</h3>
- <div class="three">
-  <div><b>নানা ধরনের প্রশ্ন</b><small>MCQ, শূন্যস্থান, মিলকরণ, সৃজনশীল ও আরও</small></div>
-  <div><b>ছবিসহ প্রশ্ন</b><small>চিত্রভিত্তিক প্রশ্ন ও নিজের ছবি যোগ</small></div>
-  <div><b>উত্তরপত্র ও অনুশীলন</b><small>শিশুরা আঙুল দিয়ে লিখেও উত্তর দিতে পারে</small></div>
- </div>
- <h3>সাধারণ জিজ্ঞাসা</h3>
+ <h3 id="faq">সাধারণ জিজ্ঞাসা</h3>
  <details><summary>টাকা লাগে?</summary>না, এখন বিনামূল্যে ব্যবহার করা যায়। প্রশ্ন সাজেস্টের দৈনিক সীমা আছে।</details>
  <details><summary>প্রশ্ন কি বোর্ডের বই থেকে হুবহু?</summary>না। এগুলো সাজেশন, তাই ব্যবহারের আগে বই মিলিয়ে উত্তর যাচাই করুন।</details>
  <details><summary>আমার প্রশ্ন কোথায় থাকে?</summary>আপনার এই ব্রাউজারেই সংরক্ষিত থাকে। ব্রাউজারের ডেটা মুছলে হারিয়ে যাবে।</details>
+ <section class="band"><b>আজই প্রথম প্রশ্নপত্রটি বানান</b><a class="btn main" href="#make">শুরু করুন</a></section>
  <footer>© ২০২৬ প্রশ্নঘর</footer>
 </div>
 <main id="app">
@@ -109,6 +175,17 @@ footer{text-align:center;color:#4c5f56;font-size:14px;padding:24px 0}
  <input id="key" type="password" placeholder="API key" autocomplete="off">
  <div class="row"><button class="pri" id="keySave">সংরক্ষণ ও পরীক্ষা</button><button id="keyDel">key মুছুন</button></div>
  <p id="keyMsg"></p>
+</section>
+<section class="card noprint" id="admin" style="display:none">
+ <b>অ্যাডমিন: পেমেন্ট ও দাম</b> <button id="adReload">রিফ্রেশ</button>
+ <p id="adMsg"></p>
+ <div id="adBody" style="display:none">
+  <label>পেমেন্ট পদ্ধতি<select id="adMode"><option value="auto">অটো (আইডি দিলেই ডাউনলোড)</option><option value="approval">আমার অনুমোদনের পর ডাউনলোড</option></select></label>
+  <div class="grid"><label>প্রতি প্রশ্নের দাম (টাকা)<input id="adRate" type="number" step="0.5" min="0"></label><label>সর্বনিম্ন টাকা<input id="adMin" type="number" min="0"></label></div>
+  <label>বিষয়ভিত্তিক দাম (প্রতি লাইনে: বিষয়=টাকা)<textarea id="adSubs" rows="4" placeholder="গণিত=2&#10;আরবি ১ম পত্র=1.5"></textarea></label>
+  <div class="row"><button class="pri" id="adSave">দাম ও পদ্ধতি সংরক্ষণ</button></div>
+  <div id="adList" style="margin-top:12px"></div>
+ </div>
 </section>
 <div class="card noprint" id="warn" style="display:none;background:#fff4d6;border-color:#e0b64a"></div>
 <section class="card noprint">
@@ -120,6 +197,7 @@ footer{text-align:center;color:#4c5f56;font-size:14px;padding:24px 0}
     <label>কঠিনতা<select id="level"><option>সহজ</option><option selected>মাঝারি</option><option>কঠিন</option><option>মিশ্র</option></select></label>
     <label>প্রতি ধরনে প্রশ্ন সংখ্যা<input id="count" type="number" min="1" max="15" value="5"></label>
     <label>বিশেষ নির্দেশনা (ঐচ্ছিক)<input id="extra" placeholder="যেমন: বোর্ড পরীক্ষার ধাঁচে"></label>
+    <label>প্রশ্নের ভাষা<select id="lang"><option value="auto">বিষয় অনুযায়ী</option><option value="bn">বাংলা</option><option value="ar">আরবি</option><option value="en">ইংরেজি</option></select></label>
   </div>
   <div class="row"><button id="getChaps">📚 অধ্যায়ের তালিকা আনুন</button></div>
   <div class="chips" id="types" style="margin-top:8px"></div>
@@ -135,13 +213,30 @@ footer{text-align:center;color:#4c5f56;font-size:14px;padding:24px 0}
 </section>
 
 <section class="card noprint">
+  <b>পাতার সেটিংস</b>
+  <div class="grid">
+    <label>বাংলা ফন্ট<select id="pBnFont"><option value="Hind Siliguri">হিন্দ শিলিগুড়ি</option><option value="Noto Sans Bengali">নোটো স্যান্স</option><option value="Noto Serif Bengali">নোটো সেরিফ</option><option value="Tiro Bangla">তিরো বাংলা</option><option value="Baloo Da 2">বালু দা (শিশুদের)</option></select></label>
+    <label>আরবি ফন্ট<select id="pArFont"><option value="Amiri">আমিরি</option><option value="Noto Naskh Arabic">নোটো নাসখ</option><option value="Scheherazade New">শাহরাজাদ</option><option value="Lateef">লতিফ</option></select></label>
+    <label>কাগজের মাপ<select id="pSize"><option>A4</option><option>A5</option><option>A3</option><option>Letter</option><option>Legal</option></select></label>
+    <label>দিক<select id="pDir"><option value="p">Portrait (লম্বা)</option><option value="l">Landscape (আড়াআড়ি)</option></select></label>
+    <label>কলাম<select id="pCols"><option value="1">১</option><option value="2">২</option><option value="3">৩</option></select></label>
+    <label>লেখার সাইজ<select id="pFont"><option value="9">৯</option><option value="10">১০</option><option value="11">১১</option><option value="12" selected>১২</option><option value="13">১৩</option><option value="14">১৪</option><option value="16">১৬</option><option value="18">১৮</option><option value="22">২২</option></select></label>
+    <label>মার্জিন<select id="pMargin"><option value="7">সরু</option><option value="12" selected>মাঝারি</option><option value="19">চওড়া</option></select></label>
+    <label>লাইনের ফাঁক<select id="pLine"><option value="1.25">কম</option><option value="1.45" selected>মাঝারি</option><option value="1.75">বেশি</option></select></label>
+    <label>প্রশ্নের মাঝে ফাঁক<select id="pGap"><option value="1">কম</option><option value="3" selected>মাঝারি</option><option value="8">বেশি</option><option value="25">উত্তর লেখার জায়গা</option></select></label>
+  </div>
+  <div class="chips"><label><input type="checkbox" id="pBook">বুকলেট</label><label><input type="checkbox" id="pRule" checked>কলামের মাঝে দাগ</label><label><input type="checkbox" id="pNum" checked>পৃষ্ঠা নম্বর</label></div>
+  <small id="bookHint" style="display:none">বুকলেট: কাগজ আড়াআড়ি থাকবে, প্রতি পিঠে ২ পৃষ্ঠা। প্রিন্টে দুই পিঠে, "Flip on short edge" বেছে নিন, তারপর মাঝখানে ভাঁজ করুন।</small>
+</section>
+
+<section class="card noprint">
   <div class="grid">
     <label>প্রতিষ্ঠানের নাম<input id="inst" placeholder="আপনার প্রতিষ্ঠান"></label>
     <label>পরীক্ষার নাম<input id="exam" value="অর্ধবার্ষিক পরীক্ষা"></label>
     <label>সময়<input id="time" value="১ ঘণ্টা"></label>
   </div>
   <div class="row">
-    <button id="print">🖨️ প্রিন্ট / PDF</button><button id="word">📄 Word</button>
+    <button class="pri" id="print">🖨️ প্রিভিউ ও প্রিন্ট</button><button id="word">📄 Word</button>
     <button id="showA">👁️ উত্তরপত্র</button><button id="prac">✍️ উত্তর দেওয়ার মোড</button>
     <button id="clear">🗑️ সব মুছুন</button>
   </div>
@@ -150,6 +245,15 @@ footer{text-align:center;color:#4c5f56;font-size:14px;padding:24px 0}
 <div class="card noprint" id="score" style="display:none"></div>
 </main>
 <div id="toast"></div>
+<div id="pay" class="noprint"><form class="card" id="payForm" style="max-width:400px;margin:30px auto">
+ <div class="row" style="justify-content:space-between;margin:0"><b>ডাউনলোডের জন্য পেমেন্ট</b><button type="button" id="payClose">✕</button></div>
+ <p id="payInfo"></p><div class="payno" id="payNo"></div><div class="row"><button type="button" id="payCopy">নম্বর কপি করুন</button></div>
+ <label>কোন মাধ্যমে পাঠালেন<select id="pm"><option>বিকাশ</option><option>নগদ</option></select></label>
+ <label>ট্রানজেকশন আইডি (TrxID)<input id="trx" required autocomplete="off" placeholder="যেমন: 9A7B6C5D4E"></label>
+ <label>যে নম্বর থেকে টাকা পাঠিয়েছেন<input id="sender" type="tel" required pattern="01[0-9]{9}" placeholder="01XXXXXXXXX"></label>
+ <div class="row"><button class="pri" id="payGo">জমা দিন</button></div><p id="payMsg"></p>
+</form></div>
+<div id="view"><div class="bar"><button id="doPrint" class="pri">🖨️ প্রিন্ট / PDF</button><button id="closeView">✕ বন্ধ</button><span id="vinfo"></span></div><div id="pages"></div></div>
 
 <script src="config.js"></script>
 <script>
@@ -186,7 +290,7 @@ const MARKS={mcq:1,blank:1,match:5,tf:1,one:1,short:2,creative:10,essay:8,pic:2,
 
 let group='স্কুল', saved=store.get(), items=saved.items||[], answers=false, practice=false;
 for(const k of ['inst','exam','time']){if(saved[k]!==undefined)$(k).value=saved[k];$(k).oninput=()=>{save();render()}}
-function save(){store.set({items,inst:$('inst').value,exam:$('exam').value,time:$('time').value,head:saved.head})}
+function save(){store.set({paid:saved.paid,pending:saved.pending,page:saved.page,items,inst:$('inst').value,exam:$('exam').value,time:$('time').value,head:saved.head})}
 
 function fill(sel,list){sel.innerHTML=list.map(x=>`<option>${esc(x)}</option>`).join('')}
 function setGroup(g){group=g;$('tabs').innerHTML=Object.keys(DB).map(k=>`<button class="${k===g?'on':''}">${k}</button>`).join('');
@@ -234,19 +338,37 @@ async function geminiAI(prompt){
 const CFG=window.APP_CONFIG||{};let fb=null,fbError='';
 const fbReady=CFG.firebase?(async()=>{
  const v='https://www.gstatic.com/firebasejs/13.3.0/firebase-';
- const [app,check,auth,ai]=await Promise.all(['app','app-check','auth','ai'].map(n=>import(v+n+'.js')));
+ const [app,check,auth,ai,fs]=await Promise.all(['app','app-check','auth','ai','firestore'].map(n=>import(v+n+'.js')));
  const a=app.initializeApp(CFG.firebase);
  if(CFG.recaptchaSiteKey)check.initializeAppCheck(a,{provider:new check.ReCaptchaEnterpriseProvider(CFG.recaptchaSiteKey),isTokenAutoRefreshEnabled:true});
  const au=auth.getAuth(a);au.languageCode='bn';
- fb={auth,au,ai,inst:ai.getAI(a,{backend:new ai.GoogleAIBackend()})};
+ fb={auth,au,ai,fs,db:fs.getFirestore(a),inst:ai.getAI(a,{backend:new ai.GoogleAIBackend()})};
  $('authBtn').style.display='';
  auth.onAuthStateChanged(au,u=>{$('authBtn').textContent=u?'লগআউট':'লগইন';if(u)$('auth').style.display='none'});
  await au.authStateReady();
 })().catch(e=>{console.warn(e);fbError=e.message;warn('লগইন ব্যবস্থা চালু হয়নি। ইন্টারনেট ও config.js দেখুন। '+e.message)}):Promise.resolve();
+// প্রশ্নভাণ্ডার: একবার তৈরি হওয়া প্রশ্ন জমা থাকে, পরে আবার ব্যবহার হয়
+const clean=v=>String(v).trim().toLowerCase().replace(/\s+/g,' ').slice(0,80);
+const bankKey=(t,lang)=>[group,$('cls').value,$('sub').value,$('chap').value,$('level').value,t,lang].map(clean).join('|');
+const sig=x=>clean(x.q||'')+JSON.stringify(x.pairs||'');
+const hash=v=>{let a=2166136261,b=5381;for(const c of v){const n=c.codePointAt(0);a=Math.imul(a^n,16777619);b=Math.imul(b,33)^n}return(a>>>0).toString(36)+(b>>>0).toString(36)};
+async function bankGet(key){
+ if(!fb?.db)return[];
+ try{const{fs,db}=fb,r=await timed(fs.getDocs(fs.query(fs.collection(db,'bank'),fs.where('key','==',key),fs.limit(60))),8000);
+  return r.docs.flatMap(d=>{try{const x=JSON.parse(d.data().data);delete x.img;return[x]}catch(e){return[]}})}
+ catch(e){console.warn(e);return[]}
+}
+function bankPut(key,list){
+ if(!fb?.db)return;const{fs,db,au}=fb;
+ for(const x of list){
+  const data=JSON.stringify({q:x.q,options:x.options,answer:x.answer,pairs:x.pairs,svg:x.svg});
+  if(data.length<6000)fs.setDoc(fs.doc(db,'bank',hash(key+sig(x))),{key,data,uid:au.currentUser.uid,at:fs.serverTimestamp()}).catch(e=>console.warn(e));
+ }
+}
 async function firebaseAI(prompt){
  note('প্রশ্ন তৈরি হচ্ছে…');let last;
  for(const id of ['gemini-3.8-flash','gemini-3.5-flash-lite']){
-  try{return(await timed(fb.ai.getGenerativeModel(fb.inst,{model:id}).generateContent(prompt),90000)).response.text()}catch(e){console.warn(e);last=e}
+  try{return(await timed(fb.ai.getGenerativeModel(fb.inst,{model:id,generationConfig:{responseMimeType:'application/json'}}).generateContent(prompt),90000)).response.text()}catch(e){console.warn(e);last=e}
  }
  throw last;
 }
@@ -282,6 +404,14 @@ function parseArr(t){
  for(let j=s.lastIndexOf('}');j>0;j=s.lastIndexOf('}',j-1)){try{return JSON.parse(s.slice(0,j+1)+']')}catch(e){}}
  throw Error('উত্তরের গঠন ঠিক নেই');
 }
+const hasArabic=s=>{const a=(String(s).match(/[\u0621-\u064A]/g)||[]).length,o=(String(s).match(/[\u0980-\u09FFa-zA-Z]/g)||[]).length;return a>o};
+const qLang=()=>{const v=$('lang').value;if(v!=='auto')return v;const s=$('sub').value;return /আরবি/.test(s)?'ar':/^ইংরেজি/.test(s)?'en':'bn'};
+function langRule(l){
+ const quote=/কুরআন|হাদিস/.test($('sub').value)?' কুরআন বা হাদিসের দীর্ঘ অংশ হুবহু উদ্ধৃত করো না; সূরা, আয়াত নম্বর বা বিষয় উল্লেখ করে প্রশ্ন করো।':'';
+ if(l==='ar')return'ভাষা: প্রশ্ন (q), options, answer ও pairs এর সব লেখা অবশ্যই শুধু আরবি ভাষা ও আরবি হরফে হবে, বাংলা বা ইংরেজি নয়। প্রয়োজনে হরকত দাও।'+quote;
+ if(l==='en')return'Write every question, option and answer in English.'+quote;
+ return'প্রশ্ন বাংলায় লেখ, প্রয়োজনীয় আরবি শব্দ আরবি হরফে রাখতে পারো।'+quote;
+}
 const svgURL=s=>{if(!/^\s*<svg/i.test(s||''))return'';if(!s.includes('xmlns='))s=s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)};
 
 $('getChaps').onclick=async()=>{if(!await allowed())return;const b=$('getChaps');b.disabled=true;toast('অধ্যায় আনা হচ্ছে…');note=toast;
@@ -297,18 +427,25 @@ $('gen').onclick=async()=>{
  const n=Math.min(15,Math.max(1,+$('count').value||5)), b=$('gen');b.disabled=true;b.textContent='প্রশ্ন তৈরি হচ্ছে…';
  const make=(t,k)=>`${context()} অধ্যায়: ${$('chap').value||'সম্পূর্ণ বই'}। কঠিনতা: ${$('level').value}। ${$('extra').value}
 ${t==='match'?`ডান-বাম মিলকরণের ১টি প্রশ্ন বানাও, তাতে ${k}টি জোড়া।`:`"${TYPES[t]}" ধরনের ${k}টি প্রশ্ন বানাও।`}
-বিষয় ইংরেজি হলে ইংরেজিতে, আরবি হলে আরবিতে লেখ। LaTeX নয়, ইউনিকোড চিহ্ন দাও। উত্তর সংক্ষিপ্ত রাখো।
+${langRule(lang)} LaTeX নয়, ইউনিকোড চিহ্ন দাও। উত্তর সংক্ষিপ্ত রাখো।
 ${t==='pic'?'প্রতিটি প্রশ্নে "svg" ঘরে খুব ছোট ও সরল একটি SVG (viewBox সহ) দাও।':''}
 ${early_()?'শিশুদের জন্য খুব ছোট ও সহজ প্রশ্ন।':''}
-শুধু JSON array দাও, অন্য কিছু নয়। গঠন: ${t==='match'?'[{"type":"match","q":"","pairs":[["বাম","ডান"]]}]':t==='mcq'?'[{"type":"mcq","q":"...","options":["..","..","..",".."],"answer":"হুবহু একটি option"}]':t==='tf'?'[{"type":"tf","q":"...","answer":"সত্য বা মিথ্যা"}]':`[{"type":"${t}","q":"...","answer":"..."${t==='pic'?',"svg":"<svg ...>"':''}}]`}${t==='blank'?' শূন্যস্থান "______" দিয়ে দেখাও।':''}`;
+শুধু JSON array দাও, অন্য কিছু নয়। গঠন: ${t==='match'?'[{"type":"match","q":"","pairs":[["বাম","ডান"]]}]':t==='mcq'?'[{"type":"mcq","q":"...","options":["..","..","..",".."],"answer":"হুবহু একটি option"}]':t==='tf'?`[{"type":"tf","q":"...","answer":"${lang==='ar'?'صواب বা خطأ':lang==='en'?'True বা False':'সত্য বা মিথ্যা'}"}]`:`[{"type":"${t}","q":"...","answer":"..."${t==='pic'?',"svg":"<svg ...>"':''}}]`}${t==='blank'?' শূন্যস্থান "______" দিয়ে দেখাও।':''}`;
  note=m=>b.textContent=m;
+ const lang=qLang();
  let done=0,failed=null;const missing=[];
  for(const t of types){
   const k=t==='pic'?Math.min(n,2):['creative','essay'].includes(t)?Math.min(n,3):Math.min(n,8);
   try{
-   const a=parseArr(await askAI(make(t,k))).filter(x=>x&&(x.q||x.pairs));
-   if(!a.length)throw Error('খালি উত্তর');
-   const before=items.length;a.forEach(x=>add({...x,type:t,marks:undefined}));done+=items.length-before;save();render();
+   const get=async()=>{const a=parseArr(await askAI(make(t,k))).filter(x=>x&&(x.q||x.pairs));if(!a.length)throw Error('খালি উত্তর');return a};
+   // বিশেষ নির্দেশনা থাকলে ভাণ্ডার ব্যবহার হয় না
+   const key=bankKey(t,lang),useBank=!$('extra').value.trim(),need=t==='match'?1:k;
+   const used=new Set(items.map(sig)),pool=useBank?shuffle((await bankGet(key)).filter(x=>!used.has(sig(x)))):[];
+   let a;
+   if(pool.length>=(t==='match'?3:need*2))a=pool.slice(0,need);
+   else try{try{a=await get()}catch(e){console.warn(e);a=await get()}if(useBank)bankPut(key,a)}
+   catch(e){if(!pool.length)throw e;a=pool.slice(0,need)}
+   const before=items.length;a.forEach(x=>add({...x,type:t,lang,marks:undefined}));done+=items.length-before;save();render();
   }catch(e){console.warn(e);failed=e;missing.push(t)}
  }
  if(failed){
@@ -319,7 +456,7 @@ ${early_()?'শিশুদের জন্য খুব ছোট ও সহজ
  b.disabled=false;b.textContent='✨ প্রশ্ন সাজেস্ট করুন';save();render();
 };
 function add(x){
- const q={id:Date.now()+Math.random(),type:x.type,q:String(x.q||''),answer:String(x.answer??''),marks:x.marks??MARKS[x.type]??1,img:x.img||svgURL(x.svg)};
+ const q={id:Date.now()+Math.random(),type:x.type,q:String(x.q||''),answer:String(x.answer??''),marks:x.marks??MARKS[x.type]??1,lang:x.lang||(hasArabic(x.q)?'ar':'bn'),img:x.img||svgURL(x.svg),sub:x.sub||$('sub').value};
  if(Array.isArray(x.options))q.options=shuffle(x.options.map(String));
  if(x.type==='match'){const p=(x.pairs||[]).filter(p=>p?.length>1).map(p=>[String(p[0]),String(p[1])]);if(!p.length)return;q.pairs=p;q.right=shuffle(p.map(v=>v[1]));q.marks=p.length}
  items.push(q);
@@ -350,20 +487,23 @@ $('addC').onclick=async()=>{
  add({type:'custom',q,answer:$('ca').value,marks:+$('cm').value||1,img});$('cq').value=$('ca').value=$('ci').value='';save();render()};
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const k=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};i.onerror=no;i.src=u})}
 
-const groups=()=>Object.keys(HEAD).map(t=>[t,items.filter(x=>x.type===t)]).filter(g=>g[1].length);
+const AR_HEAD={mcq:'اختر الإجابة الصحيحة',blank:'املأ الفراغ',match:'صِلْ بين العمودين',tf:'ضع علامة الصواب أو الخطأ',one:'أجب بكلمة واحدة',short:'أجب باختصار',creative:'السؤال الإبداعي',essay:'أجب بالتفصيل',pic:'انظر إلى الصورة ثم أجب',custom:'أسئلة أخرى'};
+const num=(n,ar)=>ar?String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):bn(n);
+const groups=()=>Object.keys(HEAD).flatMap(t=>[false,true].map(ar=>[t,items.filter(x=>x.type===t&&(x.lang==='ar')===ar),ar])).filter(g=>g[1].length);
 function render(){
  const total=items.reduce((s,x)=>s+(+x.marks||0),0);
  let h=`<div class="head"><h2>${esc($('inst').value||'প্রতিষ্ঠানের নাম')}</h2><h3>${esc($('exam').value)}</h3><div>${esc(saved.head||'')}</div><div>সময়: ${esc($('time').value)} &nbsp; | &nbsp; পূর্ণমান: ${bn(total)}</div></div>`;
  let s=0;
- for(const[t,list] of groups()){
-  h+=`<h3 dir="auto">${bn(++s)}. ${HEAD[t]}</h3>`;
+ for(const[t,list,ar] of groups()){
+  const d=ar?'rtl':'auto';
+  h+=`<h3 dir="${d}">${num(++s,ar)}. ${(ar?AR_HEAD:HEAD)[t]}</h3>`;
   list.forEach((x,i)=>{
-   h+=`<div class="q" data-id="${x.id}"><div class="tools"><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>
-   <div class="qt"><b>${bn(i+1)})</b><div class="t" dir="auto" contenteditable="true">${esc(x.q)}</div><span>[${bn(x.marks)}]</span></div>`;
+   h+=`<div class="q" dir="${d}" data-id="${x.id}"><div class="tools"><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>
+   <div class="qt"><b>${num(i+1,ar)})</b><div class="t" dir="auto" contenteditable="true">${esc(x.q)}</div><span>[${num(x.marks,ar)}]</span></div>`;
    if(x.img)h+=`<img src="${esc(x.img)}" alt="চিত্র">`;
-   if(x.options)h+=`<div class="opts">${x.options.map((o,k)=>`<div dir="auto">${'কখগঘঙচ'[k]||''}) ${esc(o)}</div>`).join('')}</div>`;
+   if(x.options)h+=`<div class="opts">${x.options.map((o,k)=>`<div dir="auto">${(ar?['أ','ب','ج','د','هـ','و']:['ক','খ','গ','ঘ','ঙ','চ'])[k]||''}) <bdi>${esc(o)}</bdi></div>`).join('')}</div>`;
    if(x.pairs)h+=`<table class="m">${x.pairs.map((p,k)=>`<tr><td dir="auto">${esc(p[0])}</td><td dir="auto">${esc(x.right[k])}</td></tr>`).join('')}</table>`;
-   if(answers)h+=`<div class="ans" dir="auto">উত্তর: ${esc(x.pairs?x.pairs.map(p=>p.join(' → ')).join('; '):x.answer||'—')}</div>`;
+   if(answers)h+=`<div class="ans">${ar?'الإجابة':'উত্তর'}: <bdi>${esc(x.pairs?x.pairs.map(p=>p.join(' = ')).join('; '):x.answer||'—')}</bdi></div>`;
    if(practice)h+=answerUI(x);
    h+='</div>';
   });
@@ -372,11 +512,12 @@ function render(){
  $('score').style.display=practice&&items.length?'block':'none';
  $('score').innerHTML='<button class="pri" id="check">✅ উত্তর যাচাই করুন</button> <span id="result"></span>';
  $('check').onclick=check;
+ if(typeof updateLock==='function'&&window.payReady)updateLock();
  document.querySelectorAll('canvas').forEach(pad);
 }
 function answerUI(x){
  let h='<div class="practice">';
- if(x.options||x.type==='tf')h+=`<div class="row">${(x.options||['সত্য','মিথ্যা']).map(o=>`<button data-a="pick" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ if(x.options||x.type==='tf')h+=`<div class="row">${(x.options||(x.lang==='ar'?['صواب','خطأ']:x.lang==='en'?['True','False']:['সত্য','মিথ্যা'])).map(o=>`<button data-a="pick" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
  else if(x.pairs)h+=x.pairs.map(p=>`<label>${esc(p[0])}<select class="mi"><option value="">বেছে নাও</option>${x.right.map(r=>`<option>${esc(r)}</option>`).join('')}</select></label>`).join('');
  else{ if(['প্লে','নার্সারি'].includes($('cls').value))h+='<canvas width="320" height="160"></canvas><button data-a="wipe">মুছে আবার লেখো</button>';
   h+='<input class="in" placeholder="উত্তর লেখো">'}
@@ -385,7 +526,7 @@ function answerUI(x){
 function pad(c){const g=c.getContext('2d');g.lineWidth=5;g.lineCap='round';let on=false;
  const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
  c.onpointerdown=e=>{on=true;g.beginPath();g.moveTo(...pos(e))};c.onpointermove=e=>{if(on){g.lineTo(...pos(e));g.stroke()}};c.onpointerup=c.onpointerleave=()=>on=false}
-const norm=s=>String(s).toLowerCase().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[\s।.,!?]/g,'');
+const norm=s=>String(s).toLowerCase().replace(/[\u064B-\u0652]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[\s।.,!?؟،]/g,'');
 function check(){
  let got=0,total=0;
  for(const el of document.querySelectorAll('.q')){
@@ -403,21 +544,175 @@ $('paper').onclick=e=>{
  if(a==='pick'){el.querySelectorAll('[data-a=pick]').forEach(z=>z.classList.remove('sel'));b.classList.add('sel');return}
  if(a==='wipe'){const c=el.querySelector('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height);return}
  if(a==='del')items.splice(i,1);
- else{const same=items.map((x,k)=>x.type===items[i].type?k:-1).filter(k=>k>=0),j=same[same.indexOf(i)+(a==='up'?-1:1)];if(j===undefined)return;[items[i],items[j]]=[items[j],items[i]]}
+ else{const same=items.map((x,k)=>x.type===items[i].type&&(x.lang==='ar')===(items[i].lang==='ar')?k:-1).filter(k=>k>=0),j=same[same.indexOf(i)+(a==='up'?-1:1)];if(j===undefined)return;[items[i],items[j]]=[items[j],items[i]]}
  save();render()};
 $('paper').addEventListener('focusout',e=>{if(!e.target.matches('.t'))return;const x=items.find(i=>i.id==e.target.closest('.q').dataset.id);if(x){x.q=e.target.innerText;save()}});
 $('showA').onclick=()=>{answers=!answers;if(answers)practice=false;render()};
 $('prac').onclick=()=>{practice=!practice;if(practice)answers=false;render();if(practice)$('paper').scrollIntoView()};
 $('clear').onclick=()=>{if(confirm('সব প্রশ্ন মুছে ফেলবেন?')){items=[];save();render()}};
-$('print').onclick=()=>{practice=false;render();window.print()};
+const SIZES={A4:[210,297],A5:[148,210],A3:[297,420],Letter:[215.9,279.4],Legal:[215.9,355.6]};
+const PIDS=['pBnFont','pArFont','pSize','pDir','pCols','pFont','pMargin','pLine','pGap','pBook','pRule','pNum'];
+for(const id of PIDS){const el=$(id),k=el.type==='checkbox'?'checked':'value';if(saved.page&&id in saved.page)el[k]=saved.page[id];
+ el.onchange=()=>{saved.page=Object.fromEntries(PIDS.map(i=>[i,$(i).type==='checkbox'?$(i).checked:$(i).value]));save();syncBook();applyFonts()}}
+function syncBook(){const b=$('pBook').checked;$('pDir').disabled=b;$('bookHint').style.display=b?'block':'none'}
+syncBook();
+function applyFonts(){const st=document.documentElement.style;st.setProperty('--bnf',`'${$('pBnFont').value}'`);st.setProperty('--arf',`'${$('pArFont').value}'`)}
+applyFonts();
+
+// ---------- পেমেন্ট ----------
+const PAY=Object.assign({mode:'auto',perQuestion:1,minimum:10,subjects:{}},CFG.payment);
+const payOn=()=>!!(CFG.firebase&&PAY.number);
+const paid=()=>!payOn()||!!(items.length&&saved.paid&&items.every(x=>saved.paid.includes(x.id)));
+const updateLock=()=>document.body.classList.toggle('locked',!paid());
+// অ্যাডমিন পাতায় বদলানো দাম ও পদ্ধতি
+async function loadPay(){
+ await fbReady;if(!fb?.db)return;
+ try{const d=(await timed(fb.fs.getDoc(fb.fs.doc(fb.db,'settings','pay')),8000)).data();if(d)for(const k of ['mode','perQuestion','minimum','subjects'])if(d[k]!==undefined)PAY[k]=d[k]}catch(e){console.warn(e)}
+}
+const due=()=>items.filter(x=>!saved.paid?.includes(x.id));
+const rate=x=>Number(PAY.subjects?.[x.sub]??PAY.perQuestion);
+const price=list=>Math.max(Number(PAY.minimum),Math.ceil(list.reduce((s,x)=>s+rate(x),0)));
+function unlock(ids){saved.paid=[...new Set([...(saved.paid||[]),...ids])];delete saved.pending;save();updateLock();$('pay').style.display='none';toast('✅ ডাউনলোড চালু হয়েছে। এবার আবার ডাউনলোড বোতাম চাপুন।')}
+function showPrice(){
+ const l=due(),amt=saved.pending?saved.pending.amount:price(l);
+ $('payInfo').textContent=`প্রশ্ন: ${bn(l.length)}টি। বিকাশ বা নগদ থেকে নিচের নম্বরে ${bn(amt)} টাকা "Send Money" করুন, তারপর ট্রানজেকশন আইডি দিন।`;
+}
+// ডাউনলোডের আগে পরীক্ষা
+function gate(){
+ if(paid())return true;
+ if(!items.length){toast('আগে প্রশ্ন যোগ করুন');return false}
+ if(!fb?.au.currentUser){openAuth();toast('পেমেন্টের আগে লগইন করুন');return false}
+ $('payNo').textContent=PAY.number;$('payMsg').textContent='';
+ if(saved.pending){$('trx').value=saved.pending.trx;$('sender').value=saved.pending.sender;$('payMsg').textContent='আগের পেমেন্ট অনুমোদন হয়েছে কি না দেখতে "জমা দিন" চাপুন।'}
+ $('pay').style.display='block';
+ $('payGo').disabled=true;$('payInfo').textContent='দাম হিসাব হচ্ছে…';
+ loadPay().then(()=>{showPrice();$('payGo').disabled=false});
+ return false;
+}
+$('payClose').onclick=()=>$('pay').style.display='none';
+$('payCopy').onclick=()=>navigator.clipboard?.writeText(PAY.number).then(()=>toast('নম্বর কপি হয়েছে'),()=>toast('কপি হয়নি, নিজে লিখে নিন'));
+$('payForm').onsubmit=async e=>{
+ e.preventDefault();
+ const trx=$('trx').value.trim().toUpperCase(),msg=t=>$('payMsg').textContent=t;
+ if(!/^[A-Z0-9]{8,20}$/.test(trx))return msg('ট্রানজেকশন আইডি ঠিক নয়। ইংরেজি অক্ষর ও সংখ্যা ৮ থেকে ২০টি।');
+ const{fs,db,au}=fb,ref=fs.doc(db,'payments',trx),b=$('payGo');b.disabled=true;msg('যাচাই হচ্ছে…');
+ try{
+  if(saved.pending?.trx===trx){
+   const st=(await timed(fs.getDoc(ref),15000)).data()?.status;
+   if(st==='approved')unlock(saved.pending.ids);
+   else if(st==='rejected'){delete saved.pending;save();showPrice();msg('পেমেন্টটি গ্রহণ করা হয়নি। সঠিক আইডি দিন।')}
+   else msg('এখনো অনুমোদন হয়নি। একটু পরে আবার চাপুন।');
+  }else{
+   const list=due(),ids=list.map(x=>x.id),amount=price(list),sender=$('sender').value.trim();
+   const auto=PAY.mode!=='approval';
+   await timed(fs.setDoc(ref,{uid:au.currentUser.uid,email:au.currentUser.email||'',sender,method:$('pm').value,amount,count:list.length,subject:[...new Set(list.map(x=>x.sub))].join(', ').slice(0,200),status:auto?'auto':'pending',at:fs.serverTimestamp()}),15000);
+   if(auto)unlock(ids);else{saved.pending={trx,ids,amount,sender};save();msg('জমা হয়েছে। অনুমোদন হলে "জমা দিন" আবার চাপুন।')}
+  }
+ }catch(err){console.warn(err);msg(err.code==='permission-denied'?'এই আইডি আগে ব্যবহার হয়েছে, অথবা আইডিটি গ্রহণ করা যাচ্ছে না।':'জমা দেওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।')}
+ b.disabled=false;
+};
+
+// ---------- অ্যাডমিন (অনুমতি যাচাই হয় Firestore Rules-এ) ----------
+async function loadAdmin(){
+ const msg=t=>$('adMsg').textContent=t;$('adBody').style.display='none';$('adList').innerHTML='';
+ await fbReady;
+ if(!fb?.au.currentUser){msg('আগে উপরের লগইন বোতাম থেকে Google দিয়ে প্রবেশ করুন, তারপর "রিফ্রেশ" চাপুন।');return}
+ msg('লোড হচ্ছে…');
+ try{
+  const{fs,db}=fb;
+  const res=await timed(fs.getDocs(fs.query(fs.collection(db,'payments'),fs.where('status','in',['pending','auto']),fs.limit(100))),15000);
+  await loadPay();
+  $('adMode').value=PAY.mode;$('adRate').value=PAY.perQuestion;$('adMin').value=PAY.minimum;
+  $('adSubs').value=Object.entries(PAY.subjects||{}).map(([k,v])=>`${k}=${v}`).join('\n');
+  const rows=res.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0));
+  $('adList').innerHTML=rows.map(p=>`<div class="card" data-trx="${esc(p.id)}"><b>${esc(p.id)}</b> — ${bn(p.amount)} টাকা (${esc(p.method)})<br><small>${esc(p.sender)} • ${esc(p.email)}<br>${esc(p.subject)} • ${bn(p.count)}টি প্রশ্ন • ${p.status==='auto'?'অটো ডাউনলোড হয়েছে':'অনুমোদনের অপেক্ষায়'}</small>
+   <div class="row"><button class="pri" data-st="approved">✔ ${p.status==='auto'?'টাকা পেয়েছি':'অনুমোদন'}</button><button data-st="rejected">✕ বাতিল</button></div></div>`).join('')||'<p>নতুন কোনো পেমেন্ট নেই।</p>';
+  $('adBody').style.display='block';msg('');
+ }catch(e){console.warn(e);msg(e.code==='permission-denied'?'এই অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই। Firestore Rules-এ আপনার ইমেইল বসানো আছে কি না দেখুন।':'লোড করা যায়নি: '+e.message)}
+}
+$('adReload').onclick=loadAdmin;
+$('adList').onclick=async e=>{
+ const b=e.target.closest('[data-st]');if(!b)return;const card=b.closest('[data-trx]');
+ try{await timed(fb.fs.updateDoc(fb.fs.doc(fb.db,'payments',card.dataset.trx),{status:b.dataset.st}),15000);card.remove();toast('সংরক্ষণ হয়েছে')}catch(e){toast('সংরক্ষণ করা যায়নি')}
+};
+$('adSave').onclick=async()=>{
+ const subjects={};
+ for(const line of $('adSubs').value.split('\n')){const[k,v]=line.split('=');if(k?.trim()&&Number(v)>=0&&v?.trim())subjects[k.trim()]=Number(v)}
+ const data={mode:$('adMode').value,perQuestion:Math.max(0,Number($('adRate').value)||0),minimum:Math.max(0,Number($('adMin').value)||0),subjects};
+ try{await timed(fb.fs.setDoc(fb.fs.doc(fb.db,'settings','pay'),data),15000);Object.assign(PAY,data);toast('দাম ও পদ্ধতি সংরক্ষণ হয়েছে')}catch(e){toast('সংরক্ষণ করা যায়নি')}
+};
+function layout(){
+ let[w,h]=SIZES[$('pSize').value];const book=$('pBook').checked;
+ if(book)return{book,sheetW:h,sheetH:w,w:h/2,h:w};
+ if($('pDir').value==='l')[w,h]=[h,w];
+ return{book,sheetW:w,sheetH:h,w,h};
+}
+// প্রশ্নগুলো মেপে মেপে কলাম ও পৃষ্ঠায় বসানো
+function paginate(){
+ const L=layout(),cols=+$('pCols').value,margin=+$('pMargin').value,box=$('pages');box.innerHTML='';
+ const src=$('paper').cloneNode(true);
+ src.querySelectorAll('.tools,.practice').forEach(e=>e.remove());src.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
+ const head=src.querySelector('.head'),blocks=[];let title=null;
+ for(const el of [...src.children]){
+  if(el===head)continue;
+  if(el.tagName==='H3'){title=el;continue}
+  const d=document.createElement('div');d.className='blk';if(title){d.append(title);title=null}d.append(el);blocks.push(d);
+ }
+ const pages=[];let col=null,ci=0,shrunk=false;
+ const holder=document.createElement('div');holder.className='sheet';box.append(holder);
+ function newPage(){
+  const p=document.createElement('div');p.className='pg';
+  p.style.cssText=`width:${L.w}mm;height:${L.h-.6}mm;padding:${margin}mm;font-size:${$('pFont').value}pt;line-height:${$('pLine').value};--qgap:${$('pGap').value}mm`;
+  const body=document.createElement('div');body.className='pbody';
+  if(!pages.length)body.append(head);
+  const g=document.createElement('div');g.className='cols';g.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+  for(let i=0;i<cols;i++){const c=document.createElement('div');c.className='col'+($('pRule').checked?' rule':'');g.append(c)}
+  body.append(g);p.append(body);holder.append(p);pages.push(p);ci=0;col=g.children[0];
+ }
+ const next=()=>{const g=col.parentNode;if(++ci<cols)col=g.children[ci];else newPage()};
+ const over=()=>col.scrollHeight>col.clientHeight+1;
+ newPage();
+ for(const b of blocks){
+  col.append(b);
+  if(over()&&col.children.length>1){b.remove();next();col.append(b)}
+  // একাই কলামে না ধরলে ছোট করে বসানো
+  for(let z=.95;over()&&z>.4;z-=.05){b.style.zoom=z;shrunk=true}
+ }
+ if($('pNum').checked)pages.forEach((p,i)=>{const n=document.createElement('div');n.className='pno';n.textContent=bn(i+1);p.append(n)});
+ holder.remove();
+ const sheet=list=>{const s=document.createElement('div');s.className='sheet';s.append(...list);box.append(s)};
+ if(L.book){
+  while(pages.length%4){const p=pages[0].cloneNode(false);pages.push(p)}
+  const n=pages.length;
+  for(let i=0;i<n/4;i++){sheet([pages[n-1-2*i],pages[2*i]]);sheet([pages[2*i+1],pages[n-2-2*i]])}
+ }else pages.forEach(p=>sheet([p]));
+ $('pagecss').textContent=`@page{size:${L.sheetW}mm ${L.sheetH}mm;margin:0}`;
+ $('vinfo').textContent=(L.book?`বুকলেট: ${bn(pages.length)} পৃষ্ঠা, ${bn(pages.length/4)}টি কাগজ`:`মোট ${bn(pages.length)} পৃষ্ঠা`)+(shrunk?' (বড় প্রশ্ন ছোট করা হয়েছে)':'');
+ fit();
+}
+function fit(){const px=layout().sheetW*96/25.4,z=Math.min(1,(innerWidth-24)/px);document.querySelectorAll('.sheet').forEach(s=>s.style.zoom=z)}
+const closeView=()=>document.body.classList.remove('previewing');
+$('print').onclick=async()=>{
+ if(!items.length)return toast('আগে প্রশ্ন যোগ করুন');
+ practice=false;render();document.body.classList.add('previewing');
+ await Promise.all([$('pBnFont').value,$('pArFont').value].map(f=>document.fonts.load(`16px '${f}'`,f===$('pArFont').value?'ا':'অ').catch(()=>{})));await document.fonts.ready;await Promise.all([...$('paper').querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+ paginate();$('view').scrollTop=0;
+};
+$('doPrint').onclick=()=>{if(gate())window.print()};
+window.payReady=true;updateLock();
+$('closeView').onclick=closeView;
+addEventListener('hashchange',closeView);
 const toPNG=src=>new Promise(ok=>{const i=new Image();i.onload=()=>{const w=230,h=Math.round(w*((i.height||150)/(i.width||230))),c=document.createElement('canvas');c.width=w*2;c.height=h*2;c.getContext('2d').drawImage(i,0,0,w*2,h*2);ok({src:c.toDataURL('image/png'),w,h})};i.onerror=()=>ok(null);i.src=src});
 $('word').onclick=async()=>{
+ if(!gate())return;
  practice=false;render();const c=$('paper').cloneNode(true);
  c.querySelectorAll('.tools').forEach(x=>x.remove());
  for(const im of c.querySelectorAll('img')){const p=await toPNG(im.src);if(p){im.src=p.src;im.width=p.w;im.height=p.h}}
  c.querySelectorAll('.qt').forEach(q=>{const[n,t,m]=q.children;q.innerHTML=`<p dir="auto"><b>${n.innerHTML}</b> ${t.innerHTML.replace(/\n/g,'<br>')} ${m.innerHTML}</p>`});
  c.querySelectorAll('.opts').forEach(o=>o.innerHTML=[...o.children].map(d=>`<p style="margin:0 0 0 24px">${d.innerHTML}</p>`).join(''));
- const doc=`<html><head><meta charset="utf-8"><style>body{font-family:'Kalpurush','Nirmala UI'}.head{text-align:center}table{border-collapse:collapse}td{border:1px solid #000;padding:3px 14px}</style></head><body>${c.innerHTML}</body></html>`;
+ const L=layout(),landscape=L.sheetW>L.sheetH,cols=+$('pCols').value,size=`size:${L.sheetW}mm ${L.sheetH}mm;margin:${$('pMargin').value}mm;${landscape?'mso-page-orientation:landscape;':''}`;
+ const head=c.querySelector('.head');head.remove();
+ const doc=`<html><head><meta charset="utf-8"><style>@page S1{${size}}@page S2{${size}mso-columns:${cols} even 18pt;${$('pRule').checked?'mso-column-separator:yes;':''}}div.S1{page:S1}div.S2{page:S2}body{font-family:'${$('pBnFont').value}','Kalpurush','Nirmala UI';mso-bidi-font-family:'${$('pBnFont').value}';font-size:${$('pFont').value}pt;line-height:${$('pLine').value}}[dir=rtl]{direction:rtl;text-align:right;font-family:'${$('pArFont').value}','Traditional Arabic'}.head{text-align:center}table{border-collapse:collapse}td{border:1px solid #000;padding:3px 14px}</style></head><body><div class="S1">${head.outerHTML}</div><br clear="all" style="mso-break-type:section-break;page-break-before:auto"><div class="S2">${c.innerHTML}</div></body></html>`;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',doc],{type:'application/msword'}));a.download='proshnopotro.doc';a.click()};
 
 // শিরোনামে শ্রেণি-বিষয় দেখানো
@@ -439,7 +734,13 @@ $('google').onclick=()=>tryAuth(()=>fb.auth.signInWithPopup(fb.au,new fb.auth.Go
 $('forgot').onclick=()=>tryAuth(async()=>{const m=$('email').value.trim();if(!m){$('authMsg').textContent='আগে ইমেইল লিখুন।';return}await fb.auth.sendPasswordResetEmail(fb.au,m);$('authMsg').textContent='অ্যাকাউন্ট থাকলে ইমেইলে লিংক পাঠানো হয়েছে।'});
 
 setGroup('স্কুল');render();
-const route=()=>{document.body.classList.toggle('making',['#make','#setup'].includes(location.hash));$('setup').style.display=location.hash==='#setup'?'block':'none';scrollTo(0,0)};
+const menu=open=>{$('menu').classList.toggle('open',open);$('burger').setAttribute('aria-expanded',open)};
+$('burger').onclick=()=>menu(!$('menu').classList.contains('open'));
+document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();menu(false);
+ if(location.hash)history.pushState(null,'',location.pathname+location.search);route();
+ if(a.dataset.go!=='top')$(a.dataset.go).scrollIntoView({behavior:'smooth'})});
+document.querySelectorAll('nav .cta').forEach(a=>a.addEventListener('click',()=>menu(false)));
+const route=()=>{document.body.classList.toggle('making',['#make','#setup','#admin'].includes(location.hash));$('setup').style.display=location.hash==='#setup'?'block':'none';$('admin').style.display=location.hash==='#admin'?'block':'none';if(location.hash==='#admin')loadAdmin();scrollTo(0,0)};
 $('keySave').onclick=async()=>{
  const k=$('key').value.trim();if(!k)return toast('key বসান');
  try{localStorage.setItem('pgk',k)}catch(e){return toast('সংরক্ষণ করা যায়নি')}
@@ -453,4 +754,4 @@ addEventListener('hashchange',route);route();
 document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{setGroup(b.dataset.g);location.hash='make'});
 </script>
 </body>
-</html>
+ </html>
