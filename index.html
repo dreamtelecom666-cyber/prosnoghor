@@ -234,6 +234,40 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
 </style>
 </head>
 <body>
+<script>
+/* নিরাপত্তা-জাল: স্ক্রিপ্ট না চললে কারণ দেখায় ও সংরক্ষিত তথ্য মুছে সারানোর বাটন দেয় */
+(function () {
+  try { if (/[?&]reset\b/.test(location.search)) { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('prosnobhandar_') === 0) localStorage.removeItem(k); }); } } catch (e) {}
+  window.__errs = [];
+  function bar() {
+    var b = document.getElementById('errbar');
+    if (!b) {
+      b = document.createElement('div'); b.id = 'errbar';
+      b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;background:#7f1d1d;color:#fff;padding:10px 12px;font:13px/1.5 sans-serif;white-space:pre-wrap;max-height:50vh;overflow:auto';
+      (document.body || document.documentElement).appendChild(b);
+    }
+    return b;
+  }
+  window.__showErr = function () {
+    var b = bar();
+    b.innerHTML = '';
+    var t = document.createElement('div');
+    t.textContent = 'পাতার স্ক্রিপ্টে সমস্যা হয়েছে। এই লেখাটির স্ক্রিনশট পাঠান:\n' + window.__errs.join('\n');
+    b.appendChild(t);
+    var btn = document.createElement('button');
+    btn.textContent = 'সংরক্ষিত তথ্য মুছে আবার চেষ্টা করুন';
+    btn.style.cssText = 'margin-top:8px;padding:8px 12px;border-radius:8px;border:0;background:#fff;color:#7f1d1d;font-weight:700';
+    btn.onclick = function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('prosnobhandar_') === 0) localStorage.removeItem(k); }); } catch (e) {} location.reload(); };
+    b.appendChild(btn);
+  };
+  window.addEventListener('error', function (e) {
+    window.__errs.push((e.message || 'ত্রুটি') + (e.lineno ? ' (লাইন ' + e.lineno + ')' : ''));
+    window.__showErr();
+  });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('promise: ' + (e.reason && e.reason.message || e.reason)); });
+  setTimeout(function () { if (!window.__ready) { window.__errs.push('স্ক্রিপ্ট শুরুই হয়নি বা মাঝপথে থেমেছে'); window.__showErr(); } }, 3000);
+})();
+</script>
 <header class="topbar noprint">
   <div class="topbar-in">
     <a href="#home" class="brand" id="brand" data-go="home"><i>প্র</i><span>প্রশ্নঘর</span></a>
@@ -1463,9 +1497,14 @@ let ITEMS_SEED = [];
 
 // ---------- অবস্থা ----------
 const MINE_KEY = 'prosnobhandar_mine_v1', BASKET_KEY = 'prosnobhandar_basket_v1';
-let mine = [].concat(store.get(MINE_KEY, []) || []).filter(x => x && typeof x === 'object').map(normItem).filter(Boolean).map(x => Object.assign(x, { src: 'mine' }));
+function safeLoadItems(key, src) {
+  const out = [];
+  try { [].concat(store.get(key, []) || []).forEach(x => { try { if (x && typeof x === 'object') { const it = normItem(x); if (it) { it.src = src; out.push(it); } } } catch (e) { /* খারাপ প্রশ্ন বাদ */ } }); } catch (e) {}
+  return out;
+}
+let mine = safeLoadItems(MINE_KEY, 'mine');
 let dbRemote = [];
-let dbLocal = [].concat(store.get('prosnobhandar_db_v1', []) || []).filter(x => x && typeof x === 'object').map(normItem).filter(Boolean).map(x => Object.assign(x, { src: 'db' }));
+let dbLocal = safeLoadItems('prosnobhandar_db_v1', 'db');
 let listLimit = 60;
 const DB_CLASSES_ALL = () => Object.keys(CURRICULUM_DATA).slice(4);   // ৫ম থেকে দ্বাদশ (HSC) পর্যন্ত
 const SUG_N = 15;
@@ -1554,33 +1593,4 @@ function renderSug(reshuffle) {
   if (!items.length) return;
   if (info) $('sug-title').textContent = info.n ? `ডেটাবেস থেকে সাজেস্ট করা ${toBn(items.length)}টি প্রশ্ন` + (info.fromSample ? ' (ডেটাবেসে কম, তাই নমুনাসহ)' : '') : 'ডেটাবেস খালি, নমুনা থেকে সাজেস্ট';
   $('sug-list').innerHTML = items.map(it => `
-    <article class="qcard ${basket.includes(it.id) ? 'in' : ''}">
-      <div>
-        <div class="meta"><span class="tag">${TL[it.type]}</span><span class="tag ch">${escapeHtml(it.className)} • ${escapeHtml(it.subject)}</span>${it.exam ? `<span class="tag ex">${escapeHtml(it.exam)}</span>` : ''}</div>
-        <div class="qtext">${itemHtml(it)}</div>
-      </div>
-      <div class="qact noprint"><button class="btn sm ${basket.includes(it.id) ? '' : 'pri'}" data-sugadd="${it.id}">${basket.includes(it.id) ? '✓ যুক্ত' : '+ যুক্ত'}</button></div>
-    </article>`).join('');
-}
-
-function saveBasket() { store.set(BASKET_KEY, basket); $('basket-n').textContent = toBn(basket.length); }
-function toggleBasket(id) { const i = basket.indexOf(id); if (i >= 0) basket.splice(i, 1); else basket.push(id); saveBasket(); renderList(); renderSug(false); if (!$('view-paper').hidden) renderPaper(); }
-
-// ---------- অটো নির্বাচন ----------
-function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function autoPick() {
-  const pool = matching().filter(it => !basket.includes(it.id));
-  const want = { mcq: +$('a-mcq').value || 0, fill: +$('a-fill').value || 0, short: +$('a-short').value || 0, cq: +$('a-cq').value || 0 };
-  let added = 0; const lack = [];
-  Object.keys(want).forEach(t => {
-    if (!want[t]) return;
-    const got = shuffle(pool.filter(x => x.type === t)).slice(0, want[t]);
-    got.forEach(x => basket.push(x.id)); added += got.length;
-    if (got.length < want[t]) lack.push(`${TL[t]} ${toBn(got.length)}/${toBn(want[t])}`);
-  });
-  saveBasket(); renderList();
-  toast(added ? `${toBn(added)}টি প্রশ্ন যুক্ত হয়েছে${lack.length ? ' • কম পাওয়া গেছে: ' + lack.join(', ') : ''}` : 'ফিল্টারে মেলে এমন নতুন প্রশ্ন নেই');
-}
-
-// ---------- প্রশ্নপত্র ----------
-const SEC_T = { mcq: ['সঠিক উত্তরটি লেখো:', 'Choose the correct answer:'], fill: ['শূন্যস্থান পূরণ করো:', 'Fill in the blanks:'], short: ['সংক্ষেপে উত্তর দাও:', 'An
+    <article class="qcard ${basket.inclu
