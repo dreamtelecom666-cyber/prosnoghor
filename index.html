@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>প্রশ্নভাণ্ডার — শিক্ষকের অনলাইন প্রশ্নব্যাংক</title>
+<title>প্রশ্নঘর — স্মার্ট প্রশ্নপত্র মেকার</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
@@ -154,6 +154,56 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
   .stage { padding: 10px; }
   .sheet { transform-origin: top left; }
 }
+
+/* ---------- হোম পেজ ও সবুজ হেডার ---------- */
+:root { --g: #0f6b4f; --gd: #0a4a37; --gold: #f4b63f; }
+.topbar { background: var(--g); box-shadow: 0 2px 12px #0003; }
+.brand { text-decoration: none; color: #fff; align-items: center; font-size: 21px; }
+.brand i { font-style: normal; background: var(--gold); color: #1d1a10; border-radius: 10px; padding: 0 9px; font-size: 18px; }
+.nav button { color: #e8f4ee; border-radius: 20px; }
+.nav button:hover { background: rgba(255,255,255,.15); }
+.nav button.on { background: #fff; color: var(--g); }
+.nav button.cta { background: var(--gold); color: #1d1a10; font-weight: 700; }
+.nav button.cta.on { background: var(--gold); color: #1d1a10; }
+.nav button.adm { border: 0; margin-left: 0; }
+#burger { display: none; margin-left: auto; background: transparent; color: #fff; border: 1px solid #fff6; border-radius: 8px; padding: 4px 12px; font-size: 18px; }
+@media (max-width: 860px) {
+  #burger { display: block; }
+  .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--gd); flex-direction: column; align-items: stretch; padding: 8px 14px 14px; margin: 0; box-shadow: 0 8px 16px #0004; }
+  .nav.open { display: flex; }
+  .nav button { padding: 11px 12px; }
+  .topbar-in { flex-wrap: nowrap; position: relative; }
+}
+.home { max-width: 960px; margin: 0 auto; }
+.home .hero { text-align: center; background: linear-gradient(150deg, var(--g), var(--gd)); color: #fff; border-radius: 20px; padding: 42px 18px; }
+.home .hero em { font-style: normal; background: #ffffff22; padding: 4px 14px; border-radius: 20px; font-size: 14px; }
+.home .hero h2 { font-family: var(--f-display); font-size: clamp(26px, 7vw, 40px); line-height: 1.35; margin: 14px 0 8px; }
+.home .hero h2 span { color: var(--gold); }
+.home .hero p { max-width: 520px; margin: 0 auto 18px; opacity: .92; }
+.hbtn { display: inline-block; padding: 10px 20px; border-radius: 30px; font-weight: 700; text-decoration: none; border: 2px solid var(--g); color: var(--g); background: #fff; cursor: pointer; }
+.hbtn.main { background: var(--gold); border-color: var(--gold); color: #1d1a10; }
+.hbtn.ghost { background: transparent; color: #fff; border-color: #fff8; margin-top: 8px; }
+.home h3 { text-align: center; font-family: var(--f-display); font-size: 22px; margin: 30px 0 12px; scroll-margin-top: 80px; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.three.four { grid-template-columns: repeat(4, 1fr); }
+.three > * { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--g); border-radius: 14px; padding: 14px; margin: 0; text-align: center; box-shadow: 0 3px 10px #0f6b4f12; }
+.three b { display: block; font-size: 17px; }
+.three small { display: block; font-size: 14px; color: var(--muted); }
+.three i { font-style: normal; font-size: 30px; display: block; }
+.num i { width: 44px; height: 44px; line-height: 44px; border-radius: 50%; background: var(--g); color: #fff; font-size: 20px; margin: 0 auto 6px; }
+.pick { cursor: pointer; font: inherit; color: inherit; width: 100%; }
+.pick u { display: inline-block; margin-top: 8px; text-decoration: none; color: var(--g); font-weight: 700; }
+.pick:hover { box-shadow: 0 6px 16px #0f6b4f30; }
+.home details { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; }
+.home summary { cursor: pointer; font-weight: 700; }
+.home .band { margin-top: 24px; background: var(--gd); color: #fff; border-radius: 18px; padding: 22px; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; font-size: 19px; }
+.sug .btn.pri { background: var(--g); border-color: var(--g); }
+.sug .qact { padding-top: 0; }
+.hfoot { text-align: center; color: var(--muted); font-size: 14px; padding: 24px 0 0; }
+.sug .sug-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+@media (max-width: 760px) { .three.four { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .three { grid-template-columns: 1fr; } .three.four { grid-template-columns: 1fr 1fr; } }
+
 @media print {
   body { background: #fff; }
   .topbar, .noprint, .foot, .toast, .side { display: none !important; }
@@ -186,36 +236,71 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
 <body>
 <header class="topbar noprint">
   <div class="topbar-in">
-    <div class="brand">প্রশ্নভাণ্ডার <small>শিক্ষকের প্রশ্নব্যাংক</small></div>
+    <a href="#home" class="brand" id="brand" data-go="home"><i>প্র</i><span>প্রশ্নঘর</span></a>
+    <button id="burger" aria-label="মেনু" aria-expanded="false">☰</button>
     <nav class="nav" id="nav">
-      <button data-v="bank" class="on">প্রশ্নব্যাংক</button>
+      <button data-v="home" class="on">হোম</button>
+      <button data-v="bank">প্রশ্নব্যাংক</button>
       <button data-v="paper">প্রশ্নপত্র <span class="badge" id="basket-n">০</span></button>
       <button data-v="ai">✦ AI সাজেস্ট</button>
       <button data-v="add">প্রশ্ন যুক্ত করুন</button>
       <button data-v="admin" class="adm">অ্যাডমিন</button>
+      <button data-v="bank" class="cta">প্রশ্ন বানান</button>
     </nav>
   </div>
 </header>
 
 <main>
-<!-- ============ প্রশ্নব্যাংক ============ -->
-<section class="view" id="view-bank">
-  <div class="intro noprint">
-    <div>
-      <h1>শ্রেণি, বিষয় ও অধ্যায় বেছে প্রশ্ন নিন, প্রশ্নপত্র ছাপুন</h1>
-      <p>MCQ, শূন্যস্থান, সংক্ষিপ্ত ও সৃজনশীল প্রশ্ন অধ্যায় ধরে খুঁজুন। গণিতের সমীকরণ, আরবি ও ইংরেজি লেখা ঠিক থেকে যায়, Word ফাইলেও।</p>
-    </div>
-    <div class="steps">
-      <div class="step"><b>১. বাছুন</b>শ্রেণি, বিষয়, অধ্যায়</div>
-      <div class="step"><b>২. যুক্ত করুন</b>পছন্দের প্রশ্ন বা অটো নির্বাচন</div>
-      <div class="step"><b>৩. নামান</b>PDF ছাপুন বা Word নিন</div>
-    </div>
-  </div>
+<!-- ============ হোম ============ -->
+<section class="view home" id="view-home">
+ <section class="hero">
+  <em>PSC • JSC • SSC • HSC • আলিম</em>
+  <h2>পাবলিক পরীক্ষার প্রশ্নে<br><span>প্রশ্নপত্র বানান কয়েক মিনিটে</span></h2>
+  <p>শ্রেণি, বিষয় ও অধ্যায় বেছে প্রশ্ন নিন, সাজান, তারপর পছন্দের কাগজে বা বুকলেটে প্রিন্ট করুন বা Word নিন।</p>
+  <div><a class="hbtn main" href="#bank" data-go="bank">প্রশ্ন বানান →</a> <a class="hbtn ghost" href="#steps" data-scroll="steps">কীভাবে কাজ করে</a></div>
+ </section>
 
-  <section class="sug noprint" id="sug" aria-label="সাজেস্ট করা প্রশ্ন" hidden>
+   <section class="sug noprint" style="margin-top:22px" id="sug" aria-label="সাজেস্ট করা প্রশ্ন" hidden>
     <div class="results-head" style="margin-bottom:8px"><h2 style="font-size:17px" id="sug-title">ডেটাবেস থেকে সাজেস্ট করা প্রশ্ন</h2><div class="sp"><button class="btn sm" id="sug-more">↻ অন্য ১৫টি</button></div></div>
     <div class="sug-grid" id="sug-list"></div>
   </section>
+
+ <h3 id="divisions">আপনার স্তর বেছে নিন</h3>
+ <div class="three four">
+  <button class="pick" data-cls="৫ম শ্রেণি"><i>🎒</i><b>প্রাথমিক</b><small>পঞ্চম শ্রেণি • PSC/বৃত্তি</small><u>শুরু করুন →</u></button>
+  <button class="pick" data-cls="৮ম শ্রেণি"><i>📘</i><b>ষষ্ঠ–অষ্টম</b><small>JSC ও জুনিয়র স্তর</small><u>শুরু করুন →</u></button>
+  <button class="pick" data-cls="৯ম-১০ম শ্রেণি (SSC)"><i>🎓</i><b>SSC</b><small>নবম–দশম শ্রেণি</small><u>শুরু করুন →</u></button>
+  <button class="pick" data-cls="একাদশ-দ্বাদশ শ্রেণি (HSC)"><i>🏛️</i><b>HSC</b><small>একাদশ–দ্বাদশ শ্রেণি</small><u>শুরু করুন →</u></button>
+ </div>
+
+ <h3 id="steps">তিন ধাপে প্রশ্নপত্র</h3>
+ <div class="three num">
+  <div><i>১</i><b>বেছে নিন</b><small>শ্রেণি, বিষয়, অধ্যায় ও প্রশ্নের ধরন</small></div>
+  <div><i>২</i><b>সাজান</b><small>প্রশ্ন যুক্ত করুন, ক্রম বদলান বা নিজের প্রশ্ন লিখুন</small></div>
+  <div><i>৩</i><b>প্রিন্ট করুন</b><small>প্রিভিউ দেখে প্রিন্ট, PDF বা Word নিন</small></div>
+ </div>
+
+ <h3 id="features">যা যা পাবেন</h3>
+ <div class="three">
+  <div><i>📝</i><b>নানা ধরনের প্রশ্ন</b><small>MCQ, শূন্যস্থান, সংক্ষিপ্ত ও সৃজনশীল</small></div>
+  <div><i>∑</i><b>গণিতের সমীকরণ</b><small>Word ফাইলেও সমীকরণ ঠিক থাকে</small></div>
+  <div><i>🌙</i><b>আরবি ও ইংরেজি</b><small>অটো বা নিজে বেছে ফরম্যাট</small></div>
+  <div><i>📖</i><b>বুকলেট ও কলাম</b><small>A4, A5, একাধিক কলাম</small></div>
+  <div><i>✦</i><b>AI সাজেস্ট</b><small>নিজের API key দিয়ে নতুন প্রশ্ন সাজেস্ট</small></div>
+  <div><i>📄</i><b>PDF থেকে প্রশ্ন</b><small>অ্যাডমিন PDF দিলে প্রশ্ন ব্যাংকে যুক্ত হয়, ডুপ্লিকেট ছাড়া</small></div>
+ </div>
+
+ <h3 id="faq">সাধারণ জিজ্ঞাসা</h3>
+ <details><summary>টাকা লাগে?</summary>না, ব্যবহার বিনামূল্যে। শুধু AI সাজেস্টে আপনার নিজের API key লাগে।</details>
+ <details><summary>প্রশ্ন কি বোর্ডের বই থেকে হুবহু?</summary>না। ব্যবহারের আগে পাঠ্যবই বা মূল প্রশ্নের সাথে মিলিয়ে নিন, বিশেষ করে উত্তর।</details>
+ <details><summary>আমার প্রশ্ন কোথায় থাকে?</summary>আপনার যুক্ত করা প্রশ্ন ও প্রশ্নপত্র এই ব্রাউজারে থাকে। সবার জন্য ডেটাবেসের প্রশ্ন অ্যাডমিন যুক্ত করেন।</details>
+ <section class="band"><b>আজই প্রথম প্রশ্নপত্রটি বানান</b><a class="hbtn main" href="#bank" data-go="bank">শুরু করুন</a></section>
+ <footer class="hfoot">© ২০২৬ প্রশ্নঘর</footer>
+</section>
+
+<!-- ============ প্রশ্নব্যাংক ============ -->
+<section class="view" id="view-bank">
+
 
   <div class="bank">
     <aside class="panel filters noprint" aria-label="ফিল্টার">
@@ -1498,81 +1583,4 @@ function autoPick() {
 }
 
 // ---------- প্রশ্নপত্র ----------
-const SEC_T = { mcq: ['সঠিক উত্তরটি লেখো:', 'Choose the correct answer:'], fill: ['শূন্যস্থান পূরণ করো:', 'Fill in the blanks:'], short: ['সংক্ষেপে উত্তর দাও:', 'Answer briefly:'], cq: ['সৃজনশীল প্রশ্ন:', 'Creative questions:'] };
-function paperState() {
-  const items = basket.map(byId).filter(Boolean);
-  const per = { mcq: parseFloat($('m-mcq').value), fill: parseFloat($('m-fill').value), short: parseFloat($('m-short').value) };
-  Object.keys(per).forEach(k => { if (!(per[k] >= 0)) per[k] = 1; });
-  const eng = /english/i.test($('h-subject').value || F.sub);
-  const nf = n => eng ? String(n) : toBn(n);
-  const fm = v => nf(Number.isInteger(v) ? v : +v.toFixed(2));
-  const by = { mcq: [], fill: [], short: [], cq: [] };
-  items.forEach(it => by[it.type].push(it));
-  const blocks = []; let sec = 0, total = 0;
-  const mk = (n, p) => `(${fm(p)} × ${nf(n)} = ${fm(p * n)})`;
-  const title = t => `${nf(++sec)}${eng ? '. ' : '। '}${SEC_T[t][eng ? 1 : 0]}`;
-  if (by.mcq.length) { total += per.mcq * by.mcq.length; blocks.push({ type: 'mcq_group', slot: 'p1_right', showHeader: true, optionLayout: 'auto', sectionTitle: title('mcq'), sectionMarks: mk(by.mcq.length, per.mcq), items: by.mcq.map((it, i) => ({ num: nf(i + 1) + '.', q: it.data.q, opts: it.data.opts.slice(0, 4) })) }); }
-  if (by.fill.length) { total += per.fill * by.fill.length; blocks.push({ type: 'fill_group', slot: 'p1_right', sectionTitle: title('fill'), sectionMarks: mk(by.fill.length, per.fill), items: by.fill.map((it, i) => ({ label: (eng ? String.fromCharCode(97 + i % 26) : BN_LABELS[i % BN_LABELS.length]) + '.', text: it.data.text })) }); }
-  if (by.short.length) { total += per.short * by.short.length; blocks.push({ type: 'short_group', slot: 'p1_right', sectionTitle: title('short'), sectionMarks: mk(by.short.length, per.short), items: by.short.map((it, i) => ({ num: nf(i + 1) + '.', text: it.data.text })) }); }
-  if (by.cq.length) {
-    let cqTotal = 0;
-    blocks.push({ type: 'section_title', slot: 'p1_right', title: title('cq'), marks: '' });
-    by.cq.forEach((it, i) => {
-      const subsSum = (it.data.subs || []).reduce((a, s) => a + (parseFloat(toEn(s.marks || '')) || 0), 0);
-      cqTotal += subsSum || (parseFloat(toEn(it.data.mainMarks || '')) || 0);
-      blocks.push({ type: 'cq', slot: 'p1_right', qNum: nf(i + 1) + '.', stem: it.data.stem, mainMarks: it.data.mainMarks || '', subs: (it.data.subs || []).map(s => ({ label: s.label, text: s.text, marks: s.marks })) });
-    });
-    total += cqTotal;
-  }
-  return { blocks, total, eng, nf, fm };
-}
-
-function paperHtml(P) {
-  const hm = $('h-marks').value.trim() || (P.blocks.length ? `${P.eng ? 'Full Marks' : 'পূর্ণমান'} : ${P.fm(P.total)}` : '');
-  const head = `<div class="p-head">
-    <div class="t">${rich($('h-title').value)}</div>
-    <div class="s">${[$('h-class').value, $('h-subject').value].filter(Boolean).map(rich).join('<span></span>')}</div>
-    <div class="tm"><span>${rich($('h-time').value)}</span><span>${rich(hm)}</span></div>
-    ${$('h-note').value.trim() ? `<div class="nt">${rich($('h-note').value)}</div>` : ''}</div>`;
-  const body = P.blocks.map(b => {
-    const sec = (t, m) => t ? `<div class="p-sec"><span>${rich(t)}</span><span>${rich(m || '')}</span></div>` : '';
-    if (b.type === 'mcq_group') return sec(b.sectionTitle, b.sectionMarks) + b.items.map(it => {
-      const cols = mcqCols(b, it);
-      return `<div class="p-item"><span class="n">${rich(it.num)}</span><div class="b"><div>${rich(it.q)}</div><div class="p-opts" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${it.opts.map(o => `<div>${rich(o)}</div>`).join('')}</div></div></div>`;
-    }).join('');
-    if (b.type === 'fill_group' || b.type === 'short_group') return sec(b.sectionTitle, b.sectionMarks) + b.items.map(it => `<div class="p-item"><span class="n">${rich(it.label || it.num)}</span><div class="b">${rich(it.text)}</div></div>`).join('');
-    if (b.type === 'section_title') return sec(b.title, b.marks);
-    if (b.type === 'cq') return `<div class="p-item" style="break-inside:avoid-column"><span class="n">${rich(b.qNum)}</span><div class="b"><div>${rich(b.stem)}</div>${b.subs.map(s => `<div class="p-sub"><span class="l"><b>${rich(s.label)}</b><span>${rich(s.text)}</span></span><span class="m">${rich(s.marks || '')}</span></div>`).join('')}</div></div>`;
-    return '';
-  }).join('');
-  return head + (body ? `<div class="${$('s-cols').value === '2' ? 'cols2' : ''}">${body}</div>` : '<div class="empty" style="margin-top:30px;font-family:var(--f-body)">এখনো কোনো প্রশ্ন বাছা হয়নি। "প্রশ্নব্যাংক" থেকে প্রশ্ন যুক্ত করুন।</div>');
-}
-
-function renderPaper() {
-  FMT.digits = $('s-digits').value;
-  const P = paperState();
-  const sh = $('sheet');
-  sh.style.fontFamily = FONT_CSS[$('s-font').value];
-  sh.style.fontSize = ($('s-size').value || 11) + 'pt';
-  sh.innerHTML = paperHtml(P);
-  $('bk-n').textContent = `(${toBn(basket.length)})`;
-  $('basket').innerHTML = basket.length ? basket.map((id, i) => { const it = byId(id); if (!it) return ''; return `<div class="bk"><span class="t"><b>${TL[it.type]}</b> · ${escapeHtml(plainText(it.question).slice(0, 44))}</span><span class="acts"><button data-up="${i}" title="উপরে">↑</button><button data-dn="${i}" title="নিচে">↓</button><button data-rm="${i}" title="সরান">✕</button></span></div>`; }).join('') : '<p class="hint">কিছু বাছা হয়নি।</p>';
-  $('print-page').textContent = '@page { size: A4 portrait; margin: 0; }';
-}
-function moveBasket(i, d) { const j = i + d; if (j < 0 || j >= basket.length) return; [basket[i], basket[j]] = [basket[j], basket[i]]; saveBasket(); renderPaper(); }
-// বাছা প্রশ্নের ক্রম: ধরন অনুযায়ী প্রশ্নপত্রে ভাগ হয়, ধরনের ভেতরে এই ক্রম থাকে
-
-async function downloadDocx() {
-  const P = paperState();
-  if (!P.blocks.length) return toast('আগে কিছু প্রশ্ন যুক্ত করুন');
-  try {
-    FMT.digits = $('s-digits').value;
-    const hm = $('h-marks').value.trim() || `${P.eng ? 'Full Marks' : 'পূর্ণমান'} : ${P.fm(P.total)}`;
-    const S = {
-      header: { title: $('h-title').value, cls: $('h-class').value, subject: $('h-subject').value, time: $('h-time').value, marks: hm, note: $('h-note').value.trim() },
-      page: { wIn: 8.27, hIn: 11.69, marginMm: 14, gapMm: 10, fontPt: parseFloat($('s-size').value) || 11, lineHeight: 1.35, layout: $('s-cols').value === '2' ? 'single_2col' : 'single_1col', fontKey: $('s-font').value, customFont: '' },
-      blocks: P.blocks
-    };
-    const blob = zipStore(buildDocxFiles(S));
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Question-Paper.docx';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 15000
+const SEC_T = { mcq: ['সঠিক উত্তরটি লেখো:', 'Choose the correct answer:'], fill: ['শূন্যস্থান পূরণ করো:', 'Fill in the blanks:'], short: ['সংক্ষেপে উত্তর দাও:', 'An
