@@ -310,6 +310,18 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
 .builder .rail .sug-grid { grid-template-columns:1fr; }
 .builder .rail .qcard { padding:9px; }
 .builder .rail .qtext { max-height:none; }
+.paper-rail-slot { min-width:0; display:flex; flex-direction:column; gap:10px; }
+.paper-rail-slot > .rail { position:static; max-height:none; overflow:visible; border-left:0; padding:0; }
+.paper-question-controls { padding:12px; margin-top:10px; }
+.paper-question-controls .field { min-width:0; margin:6px 0; }
+.paper-question-controls input { width:100%; min-width:0; }
+.paper-question-controls .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.paper-left .paper-export { margin-top:auto; }
+.sheet.landscape { width:297mm; min-height:210mm; }
+@media (max-width:639px) {
+  .paper-rail-slot { display:flex; flex-direction:column; }
+  .paper-rail-slot > .rail { order:0; }
+}
 @media (min-width:640px) and (max-width:999px) {
   .builder { grid-template-columns:160px minmax(260px,1fr) 150px; gap:6px; }
   .paper-left { padding:6px; }
@@ -494,7 +506,7 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
         <div class="field" id="paper-cq-count-wrap" hidden><label for="paper-cq-count">কয়টি সৃজনশীল প্রশ্ন যুক্ত করবেন?</label><input type="number" id="paper-cq-count" value="2" min="1" max="30"></div>
         <div class="mgroup-wrap" id="paper-menu-slot">
           <details class="mgroup" id="mg-setup" open><summary>📄 পেইজ সেটআপ</summary><div class="mbody">
-          <div class="field" style="margin-bottom:8px"><label for="h-title">শিরোনাম</label><input type="text" id="h-title" value="বার্ষিক পরীক্ষা – ২০২৬"></div>
+          <div class="field" style="margin-bottom:8px"><label for="h-institution">প্রতিষ্ঠানের নাম</label><input type="text" id="h-institution" placeholder="প্রতিষ্ঠানের নাম লিখুন"></div><div class="field" style="margin-bottom:8px"><label for="h-title">শিরোনাম</label><input type="text" id="h-title" value="বার্ষিক পরীক্ষা – ২০২৬"></div>
           <div class="grid2" style="margin-bottom:8px">
             <div class="field"><label for="h-class">শ্রেণি (হেডার)</label><input type="text" id="h-class"></div>
             <div class="field"><label for="h-subject">বিষয় (হেডার)</label><input type="text" id="h-subject"></div>
@@ -504,17 +516,13 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
           <div class="field"><label for="h-note">নির্দেশনা</label><textarea id="h-note" rows="2">(দ্রষ্টব্য: ডান পাশের সংখ্যা প্রশ্নের পূর্ণমান জ্ঞাপক। সকল প্রশ্নের উত্তর দিতে হবে।)</textarea></div></div></details>
           <details class="mgroup" id="mg-layout" open><summary>🧩 পেইজ লেআউট</summary><div class="mbody">
           <div class="grid2">
+            <div class="field"><label for="s-orient">পেইজ দিক</label><select id="s-orient"><option value="portrait">Portrait (লম্বালম্বি)</option><option value="landscape">Landscape (আড়াআড়ি)</option></select></div>
             <div class="field"><label for="s-cols">কলাম</label><select id="s-cols"><option value="2">২ কলাম</option><option value="1">১ কলাম</option></select></div>
             <div class="field"><label for="s-size">ফন্ট সাইজ (pt)</label><input type="number" id="s-size" value="11" min="8" max="16" step="0.5"></div>
             <div class="field"><label for="s-font">বাংলা ফন্ট</label><select id="s-font"><option value="noto">Noto Serif Bengali</option><option value="kalpurush">Kalpurush</option><option value="solaiman">SolaimanLipi</option><option value="nikosh">Nikosh</option><option value="sutonny">SutonnyOMJ</option></select></div>
             <div class="field"><label for="s-digits">সংখ্যা</label><select id="s-digits"><option value="keep">যেমন লেখা</option><option value="bn">বাংলা</option><option value="en">ইংরেজি</option></select></div>
           </div>
-          <div class="lbl" style="margin-top:12px">প্রতি প্রশ্নের মান</div>
-          <div class="grid2">
-            <div class="field"><label for="m-mcq">MCQ</label><input type="number" id="m-mcq" value="1" min="0" step="0.5"></div>
-            <div class="field"><label for="m-fill">শূন্যস্থান</label><input type="number" id="m-fill" value="1" min="0" step="0.5"></div>
-            <div class="field"><label for="m-short">সংক্ষিপ্ত</label><input type="number" id="m-short" value="2" min="0" step="0.5"></div>
-          </div></div></details>
+</div></details>
         </div>
       </div>
       <div class="panel">
@@ -531,7 +539,25 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
     <div class="mid">
       <div class="stage"><div class="sheet" id="sheet"></div></div>
     </div>
-    <div class="paper-rail-slot"></div>
+    <div class="paper-rail-slot">
+      <div class="panel paper-question-controls noprint">
+        <h3 class="paper-panel-title">🧮 প্রশ্ন সেটআপ</h3>
+        <div class="lbl">ডাটাবেইজ থেকে স্বয়ংক্রিয়ভাবে প্রশ্ন বাছাই</div>
+        <div class="grid2">
+          <div class="field"><label for="p-count-mcq">MCQ সংখ্যা</label><input id="p-count-mcq" type="number" min="0" max="100" value="10"></div>
+          <div class="field"><label for="p-count-fill">শূন্যস্থান</label><input id="p-count-fill" type="number" min="0" max="100" value="5"></div>
+          <div class="field"><label for="p-count-short">সংক্ষিপ্ত</label><input id="p-count-short" type="number" min="0" max="100" value="5"></div>
+          <div class="field"><label for="p-count-cq">সৃজনশীল (CQ)</label><input id="p-count-cq" type="number" min="0" max="30" value="2"></div>
+        </div>
+        <button class="btn pri" id="p-auto-pick" type="button">প্রশ্ন সাজিয়ে দিন</button>
+        <div class="lbl" style="margin-top:12px">প্রতি প্রশ্নের মান</div>
+        <div class="grid2">
+          <div class="field"><label for="m-mcq">MCQ</label><input type="number" id="m-mcq" value="1" min="0" step="0.5"></div>
+          <div class="field"><label for="m-fill">শূন্যস্থান</label><input type="number" id="m-fill" value="1" min="0" step="0.5"></div>
+          <div class="field"><label for="m-short">সংক্ষিপ্ত</label><input type="number" id="m-short" value="2" min="0" step="0.5"></div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
