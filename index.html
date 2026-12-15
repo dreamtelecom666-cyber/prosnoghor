@@ -267,46 +267,6 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
   .sheet { box-shadow: none; margin: 0; width: auto; min-height: 0; }
   .view:not(#view-paper) { display: none !important; }
 }
-
-
-/* ---------- প্রশ্নপত্র: বাম সেটআপ / মাঝখানে লাইভ প্রিভিউ / ডানে সাজেশন ---------- */
-.builder { display:grid; grid-template-columns: minmax(230px,270px) minmax(0,1fr) minmax(270px,330px); gap:16px; align-items:start; }
-.builder-left,.builder-right { min-width:0; display:flex; flex-direction:column; gap:12px; }
-.builder-left { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; }
-.builder-right { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; }
-.builder-panel-title { font-family:var(--f-display); font-size:17px; margin:0 0 10px; }
-.builder .mgroup-wrap { margin-top:0; }
-.builder .mgroup { background:#f1f5f3; border:1px solid var(--line); }
-.builder .mgroup > summary { color:var(--ink); }
-.builder .mgroup[open] > summary { border-bottom-color:var(--line); }
-.paper-type-menu { display:flex; flex-direction:column; gap:6px; margin-top:12px; }
-.paper-type-menu .lbl { margin-bottom:2px; }
-.paper-type-btn { width:100%; text-align:left; border:1px solid var(--line); background:#fff; border-radius:8px; padding:8px 10px; font-weight:600; }
-.paper-type-btn:hover,.paper-type-btn.on { border-color:var(--g); color:var(--g); background:#edf7f2; }
-.paper-type-menu .hint { margin-top:3px; }
-.selected-panel { margin-top:12px; }
-.layout-panel .mgroup .mbody { padding:10px; }
-.builder-right #sug { display:block; position:static; max-height:none; overflow:visible; }
-.builder-right #sug .sug-grid { display:flex; flex-direction:column; gap:8px; }
-.builder-right #sug .qcard { grid-template-columns:minmax(0,1fr); }
-.builder-right #sug .qtext { max-height:none; overflow:visible; }
-.builder .stage { min-width:0; }
-@media (min-width:1000px) and (max-width:1199px) {
-  .builder { grid-template-columns: minmax(220px,260px) minmax(0,1fr); }
-  .builder-right { grid-column:1 / -1; position:static; max-height:none; display:grid; grid-template-columns:minmax(260px,1fr) minmax(0,1.4fr); }
-}
-@media (max-width:999px) {
-  .builder { grid-template-columns:minmax(0,1fr); }
-  .builder-left,.builder-right { position:static; max-height:none; overflow:visible; }
-  .builder-left { order:0; }
-  .builder .stage { order:1; }
-  .builder-right { order:2; }
-}
-@media print {
-  .builder { display:block !important; }
-  .builder-left,.builder-right { display:none !important; }
-}
-
 </style>
 <style>
 /* গণিত, আরবি, ইংরেজি */
@@ -325,6 +285,45 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
 .mbar { padding: 0 0.05em; }
 .seg-ar { font-family: var(--ar-font, 'Amiri','Traditional Arabic',serif); font-size: calc(1em * var(--ar-scale, 1.15)); line-height: 1.7; unicode-bidi: isolate; }
 .seg-en { font-family: var(--en-font, 'Times New Roman',serif); unicode-bidi: isolate; }
+</style>
+<style id="paper-three-column">
+/* প্রশ্নপত্র নির্মাতা: বাম সেটআপ, মাঝখানে লাইভ প্রিভিউ, ডানে সাজেশন */
+.builder { display:grid; grid-template-columns:250px minmax(0,1fr) 310px; gap:16px; align-items:start; }
+.paper-left { min-width:0; display:flex; flex-direction:column; gap:12px; position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; }
+.paper-left .panel { padding:12px; }
+.paper-panel-title { font-family:var(--f-display); font-size:18px; margin:0 0 10px; }
+.paper-left .field { margin-bottom:9px; }
+.paper-left .field select, .paper-left .field input, .paper-left .field textarea { width:100%; min-width:0; padding:7px 8px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+.paper-left .mgroup-wrap { margin-top:10px; }
+.paper-left .mgroup { background:var(--gd); }
+.paper-left .mgroup > summary { font-size:13px; padding:8px 10px; }
+.paper-left .mgroup .mbody { padding:9px; }
+.paper-left .mgroup .grid2 { grid-template-columns:1fr 1fr; }
+.paper-left .paper-export { display:flex; flex-direction:column; gap:8px; }
+.builder .mid { min-width:0; display:block; }
+.builder .stage { min-width:0; padding:16px; }
+.builder .rail { min-width:0; position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; }
+.builder .rail .sug-grid { grid-template-columns:1fr; }
+.builder .rail .qcard { padding:10px; }
+.builder .rail .qtext { max-height:none; }
+@media (min-width:1000px) and (max-width:1299px) {
+  .builder { grid-template-columns:220px minmax(0,1fr); }
+  .builder .rail { grid-column:1 / -1; position:static; max-height:none; }
+  .builder .rail .sug-grid { grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
+}
+@media (max-width:999px) {
+  .builder { grid-template-columns:1fr; }
+  .paper-left { position:static; max-height:none; overflow:visible; }
+  .builder .rail { position:static; max-height:none; overflow:visible; }
+  .builder .rail .sug-grid { grid-template-columns:1fr; }
+  .builder .stage { padding:8px; }
+}
+@media print {
+  .paper-left { display:none !important; }
+  .builder { display:block !important; }
+  .builder .mid { display:block !important; }
+  .builder .rail { display:none !important; }
+}
 </style>
 </head>
 <body>
@@ -479,65 +478,53 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
 <!-- ============ প্রশ্নপত্র ============ -->
 <section class="view" id="view-paper" hidden>
   <div class="builder">
-    <aside class="builder-left noprint">
-      <div class="panel setup-panel">
-        <h2 class="builder-panel-title">⚙️ প্রশ্ন সেটআপ</h2>
-        <div class="mgroup-wrap">
-          <details class="mgroup" id="mg-setup"><summary>📄 পেইজ সেটআপ</summary><div class="mbody">
-        <div class="field" style="margin-bottom:8px"><label for="h-title">শিরোনাম</label><input type="text" id="h-title" value="বার্ষিক পরীক্ষা – ২০২৬"></div>
-        <div class="grid2" style="margin-bottom:8px">
-          <div class="field"><label for="h-class">শ্রেণি</label><input type="text" id="h-class"></div>
-          <div class="field"><label for="h-subject">বিষয়</label><input type="text" id="h-subject"></div>
-          <div class="field"><label for="h-time">সময়</label><input type="text" id="h-time" value="সময়: ২ ঘণ্টা"></div>
-          <div class="field"><label for="h-marks">পূর্ণমান</label><input type="text" id="h-marks" placeholder="অটো"></div>
+    <aside class="paper-left noprint">
+      <div class="panel paper-setup-panel">
+        <h2 class="paper-panel-title">⚙️ প্রশ্ন সেটআপ</h2>
+        <div class="field"><label for="paper-class">শ্রেণি</label><select id="paper-class"></select></div>
+        <div class="field"><label for="paper-subject">বিষয়</label><select id="paper-subject"></select></div>
+        <div class="field"><label for="paper-type">প্রশ্নের ধরন</label><select id="paper-type"><option value="all">সব ধরনের প্রশ্ন</option><option value="cq">সৃজনশীল প্রশ্ন</option></select></div>
+        <div class="field" id="paper-cq-count-wrap" hidden><label for="paper-cq-count">কয়টি সৃজনশীল প্রশ্ন যুক্ত করবেন?</label><input type="number" id="paper-cq-count" value="2" min="1" max="30"></div>
+        <div class="mgroup-wrap" id="paper-menu-slot">
+          <details class="mgroup" id="mg-setup" open><summary>📄 পেইজ সেটআপ</summary><div class="mbody">
+          <div class="field" style="margin-bottom:8px"><label for="h-title">শিরোনাম</label><input type="text" id="h-title" value="বার্ষিক পরীক্ষা – ২০২৬"></div>
+          <div class="grid2" style="margin-bottom:8px">
+            <div class="field"><label for="h-class">শ্রেণি (হেডার)</label><input type="text" id="h-class"></div>
+            <div class="field"><label for="h-subject">বিষয় (হেডার)</label><input type="text" id="h-subject"></div>
+            <div class="field"><label for="h-time">সময়</label><input type="text" id="h-time" value="সময়: ২ ঘণ্টা"></div>
+            <div class="field"><label for="h-marks">পূর্ণমান</label><input type="text" id="h-marks" placeholder="অটো"></div>
+          </div>
+          <div class="field"><label for="h-note">নির্দেশনা</label><textarea id="h-note" rows="2">(দ্রষ্টব্য: ডান পাশের সংখ্যা প্রশ্নের পূর্ণমান জ্ঞাপক। সকল প্রশ্নের উত্তর দিতে হবে।)</textarea></div></div></details>
+          <details class="mgroup" id="mg-layout" open><summary>🧩 পেইজ লেআউট</summary><div class="mbody">
+          <div class="grid2">
+            <div class="field"><label for="s-cols">কলাম</label><select id="s-cols"><option value="2">২ কলাম</option><option value="1">১ কলাম</option></select></div>
+            <div class="field"><label for="s-size">ফন্ট সাইজ (pt)</label><input type="number" id="s-size" value="11" min="8" max="16" step="0.5"></div>
+            <div class="field"><label for="s-font">বাংলা ফন্ট</label><select id="s-font"><option value="noto">Noto Serif Bengali</option><option value="kalpurush">Kalpurush</option><option value="solaiman">SolaimanLipi</option><option value="nikosh">Nikosh</option><option value="sutonny">SutonnyOMJ</option></select></div>
+            <div class="field"><label for="s-digits">সংখ্যা</label><select id="s-digits"><option value="keep">যেমন লেখা</option><option value="bn">বাংলা</option><option value="en">ইংরেজি</option></select></div>
+          </div>
+          <div class="lbl" style="margin-top:12px">প্রতি প্রশ্নের মান</div>
+          <div class="grid2">
+            <div class="field"><label for="m-mcq">MCQ</label><input type="number" id="m-mcq" value="1" min="0" step="0.5"></div>
+            <div class="field"><label for="m-fill">শূন্যস্থান</label><input type="number" id="m-fill" value="1" min="0" step="0.5"></div>
+            <div class="field"><label for="m-short">সংক্ষিপ্ত</label><input type="number" id="m-short" value="2" min="0" step="0.5"></div>
+          </div></div></details>
         </div>
-        <div class="field"><label for="h-note">নির্দেশনা</label><textarea id="h-note" rows="2">(দ্রষ্টব্য: ডান পাশের সংখ্যা প্রশ্নের পূর্ণমান জ্ঞাপক। সকল প্রশ্নের উত্তর দিতে হবে।)</textarea></div></div></details>
-        </div>
-        <div class="paper-type-menu">
-          <div class="lbl">প্রশ্নের ধরন নির্বাচন</div>
-          <button type="button" class="paper-type-btn on" data-paper-type="all">সব ধরনের প্রশ্ন</button>
-          <button type="button" class="paper-type-btn" data-paper-type="mcq">MCQ</button>
-          <button type="button" class="paper-type-btn" data-paper-type="fill">শূন্যস্থান</button>
-          <button type="button" class="paper-type-btn" data-paper-type="short">সংক্ষিপ্ত</button>
-          <button type="button" class="paper-type-btn" data-paper-type="cq">✦ সৃজনশীল প্রশ্ন</button>
-          <p class="hint">সৃজনশীল নির্বাচন করলে অ্যাডমিন ডেটাবেসের প্রশ্ন ডান পাশে দেখাবে।</p>
-        </div>
-        <div class="panel selected-panel">
-          <div class="results-head" style="margin-bottom:8px"><div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin:0">বাছাই করা প্রশ্ন <span id="bk-n">(০)</span></div><button class="btn sm danger" id="bk-clear" style="margin-left:auto">সব মুছুন</button></div>
-          <div class="basket" id="basket"></div>
-          <p class="hint" style="margin-top:8px">প্রশ্নপত্রে ধরন অনুযায়ী ভাগ হয়ে নম্বর নিজে বসে যায়। ↑↓ দিয়ে ক্রম বদলান।</p>
-        </div>
-        <div class="panel export-panel" style="display:flex;flex-direction:column;gap:8px">
-          <button class="btn pri" id="b-print">প্রিন্ট / PDF</button>
-          <button class="btn" id="b-docx">Word (.docx) নামান</button>
-          <p class="hint">Word ফাইলে গণিত সম্পাদনাযোগ্য Equation হিসেবে যায়। প্রিন্ট ডায়ালগে "Save as PDF" বেছে নিন।</p>
-        </div>
+      </div>
+      <div class="panel">
+        <div class="results-head" style="margin-bottom:8px"><div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin:0">বাছাই করা প্রশ্ন <span id="bk-n">(০)</span></div><button class="btn sm danger" id="bk-clear" style="margin-left:auto">সব মুছুন</button></div>
+        <div class="basket" id="basket"></div>
+        <p class="hint" style="margin-top:8px">প্রশ্নপত্রে ধরন অনুযায়ী ভাগ হয়ে নম্বর নিজে বসে যায়। ↑↓ দিয়ে ক্রম বদলান।</p>
+      </div>
+      <div class="panel paper-export">
+        <button class="btn pri" id="b-print">প্রিন্ট / PDF</button>
+        <button class="btn" id="b-docx">Word (.docx) নামান</button>
+        <p class="hint">Word ফাইলে গণিত সম্পাদনাযোগ্য Equation হিসেবে যায়।</p>
       </div>
     </aside>
-
-    <div class="stage"><div class="sheet" id="sheet"></div></div>
-
-    <aside class="builder-right noprint">
-      <div class="panel layout-panel">
-        <h2 class="builder-panel-title">🧩 ফন্ট ও পেইজ লেআউট</h2>
-        <div class="mgroup-wrap">
-          <details class="mgroup" id="mg-layout"><summary>🧩 পেইজ লেআউট</summary><div class="mbody">
-        <div class="grid2">
-          <div class="field"><label for="s-cols">কলাম</label><select id="s-cols"><option value="2">২ কলাম</option><option value="1">১ কলাম</option></select></div>
-          <div class="field"><label for="s-size">ফন্ট সাইজ (pt)</label><input type="number" id="s-size" value="11" min="8" max="16" step="0.5"></div>
-          <div class="field"><label for="s-font">বাংলা ফন্ট</label><select id="s-font"><option value="noto">Noto Serif Bengali</option><option value="kalpurush">Kalpurush</option><option value="solaiman">SolaimanLipi</option><option value="nikosh">Nikosh</option><option value="sutonny">SutonnyOMJ</option></select></div>
-          <div class="field"><label for="s-digits">সংখ্যা</label><select id="s-digits"><option value="keep">যেমন লেখা</option><option value="bn">বাংলা</option><option value="en">ইংরেজি</option></select></div>
-        </div>
-        <div class="lbl" style="margin-top:12px">প্রতি প্রশ্নের মান</div>
-        <div class="grid2">
-          <div class="field"><label for="m-mcq">MCQ</label><input type="number" id="m-mcq" value="1" min="0" step="0.5"></div>
-          <div class="field"><label for="m-fill">শূন্যস্থান</label><input type="number" id="m-fill" value="1" min="0" step="0.5"></div>
-          <div class="field"><label for="m-short">সংক্ষিপ্ত</label><input type="number" id="m-short" value="2" min="0" step="0.5"></div>
-        </div></div></details>
-      </div>
-      </div>
-      <div class="suggest-slot"></div>
-    </aside>
+    <div class="mid">
+      <div class="stage"><div class="sheet" id="sheet"></div></div>
+    </div>
+    <div class="paper-rail-slot"></div>
   </div>
 </section>
 
@@ -743,6 +730,6 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
 </div>
 <script src="config.js" onerror="window.__nocfg=1"></script>
 <div id="endmark" hidden></div>
-<script src="app.js?v=13" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
+<script src="app.js?v=12" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
 </body>
 </html>
