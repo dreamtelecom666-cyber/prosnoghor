@@ -200,11 +200,38 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
 .sug .btn.pri { background: var(--g); border-color: var(--g); }
 .sug .qact { padding-top: 0; }
 .hfoot { text-align: center; color: var(--muted); font-size: 14px; padding: 24px 0 0; }
-.sug .sug-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 @media (max-width: 760px) { .three.four { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 620px) { .three { grid-template-columns: 1fr; } .three.four { grid-template-columns: 1fr 1fr; } }
 
+/* ---------- বাঁ পাশে মেনু, ডান পাশে সাজেস্ট ---------- */
+.nav button.auth { background: rgba(255,255,255,.12); margin-top: 6px; }
+.modal { position: fixed; inset: 0; background: #0009; z-index: 60; padding: 16px; overflow: auto; }
+.modal[hidden] { display: none; }
+.rail { min-width: 0; }
+.rail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.rail-head h2 { font-family: var(--f-display); font-size: 16px; margin: 0; }
+.rail .sug-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.rail .qcard { grid-template-columns: 1fr; padding: 10px; gap: 6px; }
+.rail .qtext { font-size: 13.5px; max-height: 8.5em; overflow: hidden; }
+.rail .qact { display: block; }
+.rail .qact .btn { width: auto; padding: 3px 12px; background: var(--g); border-color: var(--g); color: #fff; }
+.rail .qcard.in .qact .btn { background: var(--surface); color: var(--ink); border-color: var(--line); }
+@media (min-width: 1000px) {
+  .topbar { position: fixed; left: 0; top: 0; bottom: 0; width: 210px; overflow: auto; z-index: 20; }
+  .topbar-in { flex-direction: column; align-items: stretch; flex-wrap: nowrap; padding: 16px 12px; gap: 16px; max-width: none; }
+  .nav { flex-direction: column; margin: 0; gap: 4px; }
+  .nav button { justify-content: flex-start; width: 100%; text-align: left; border-radius: 10px; }
+  .nav button.cta { justify-content: center; margin-top: 6px; }
+  #burger { display: none !important; }
+  main { margin-left: 210px; max-width: none; padding-left: 22px; padding-right: 22px; }
+  .filters { top: 16px; max-height: calc(100vh - 32px); }
+  .rail { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+}
+@media (min-width: 1000px) and (max-width: 1399px) { .bank { grid-template-columns: 270px minmax(0, 1fr); } .rail { grid-column: 1 / -1; position: static; max-height: none; } }
+@media (min-width: 1400px) { .bank { grid-template-columns: 270px minmax(0, 1fr) 320px; } .rail .sug-grid { grid-template-columns: 1fr; } }
+
 @media print {
+  main { margin-left: 0 !important; }
   body { background: #fff; }
   .topbar, .noprint, .foot, .toast, .side { display: none !important; }
   main { padding: 0; max-width: none; }
@@ -286,6 +313,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
       <button data-v="add">প্রশ্ন যুক্ত করুন</button>
       <button data-v="admin" class="adm">অ্যাডমিন</button>
       <button data-v="bank" class="cta">প্রশ্ন বানান</button>
+      <button id="authBtn" class="auth" type="button">👤 লগইন</button>
     </nav>
   </div>
 </header>
@@ -300,10 +328,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
   <div><a class="hbtn main" href="#bank" data-go="bank">প্রশ্ন বানান →</a> <a class="hbtn ghost" href="#steps" data-scroll="steps">কীভাবে কাজ করে</a></div>
  </section>
 
-   <section class="sug noprint" style="margin-top:22px" id="sug" aria-label="সাজেস্ট করা প্রশ্ন" hidden>
-    <div class="results-head" style="margin-bottom:8px"><h2 style="font-size:17px" id="sug-title">ডেটাবেস থেকে সাজেস্ট করা প্রশ্ন</h2><div class="sp"><button class="btn sm" id="sug-more">↻ অন্য ১৫টি</button></div></div>
-    <div class="sug-grid" id="sug-list"></div>
-  </section>
+   
 
  <h3 id="divisions">আপনার স্তর বেছে নিন</h3>
  <div class="three four">
@@ -376,6 +401,11 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
       </div>
       <div class="qlist" id="qlist"></div>
     </div>
+    <aside class="rail noprint" id="sug" aria-label="সাজেস্ট করা প্রশ্ন" hidden>
+      <div class="rail-head"><h2 id="sug-title">সাজেস্ট করা প্রশ্ন</h2><button class="btn sm" id="sug-more">↻ রিফ্রেশ</button></div>
+      <div class="sug-grid" id="sug-list"></div>
+    </aside>
+
   </div>
 </section>
 
@@ -445,18 +475,6 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
         <div class="field"><label for="ai-extra">বিশেষ নির্দেশ (ঐচ্ছিক)</label><textarea id="ai-extra" rows="2" placeholder="যেমন: পাঠ্যবইয়ের উদাহরণ ভিত্তিক, গাণিতিক সমীকরণসহ, আগের বছরের বোর্ড প্রশ্নের ধাঁচে"></textarea></div>
         <button class="btn pri" id="ai-go" style="margin-top:12px;width:100%">✦ প্রশ্ন সাজেস্ট করুন</button>
         <p class="hint" id="ai-status" style="margin-top:8px" role="status"></p>
-      </div>
-
-      <div class="panel">
-        <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">AI সংযোগ (নিজের API Key)</div>
-        <div class="grid2" style="margin-bottom:10px">
-          <div class="field"><label for="ai-provider">AI সেবা</label><select id="ai-provider"><option value="gemini">Google Gemini (ফ্রি Key পাওয়া যায়)</option><option value="claude">Anthropic Claude</option><option value="openai">OpenAI</option></select></div>
-          <div class="field"><label for="ai-model">মডেল</label><input type="text" id="ai-model"></div>
-        </div>
-        <div class="field"><label for="ai-key">API Key</label><input type="text" id="ai-key" autocomplete="off" spellcheck="false" style="-webkit-text-security:disc" placeholder="এখানে Key পেস্ট করুন"></div>
-        <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px"><input type="checkbox" id="ai-remember"> এই ব্রাউজারে Key মনে রাখুন</label>
-        <label style="display:flex;gap:8px;align-items:flex-start;margin-top:6px;font-size:13px" id="ai-web-wrap"><input type="checkbox" id="ai-web" style="margin-top:4px"> <span>অনলাইনে খুঁজে সাজেস্ট (Gemini-র Google Search সহ; পাঠ্য ও অনলাইন উৎস ধরে)</span></label>
-        <p class="hint" style="margin-top:8px">Key শুধু আপনার ব্রাউজার থেকে সরাসরি ওই AI সেবায় যায়, এই সাইটের কোনো সার্ভারে নয়। মনে রাখার টিক না দিলে ট্যাব বন্ধ হলে মুছে যায়। অন্যের কম্পিউটারে "মনে রাখুন" দেবেন না।</p>
       </div>
 
       <div class="panel">
@@ -563,6 +581,18 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
             <p class="hint" style="margin-top:8px">সব শিক্ষকের জন্য প্রশ্ন দেখাতে নামানো <code>questions-db.json</code> ফাইলটি এই HTML ফাইলের পাশে (একই ফোল্ডারে বা GitHub-এ) রাখুন। সাইট খোলার সময় ফাইলটি নিজে নিজে পড়ে নেবে।</p>
             <div class="grid2" style="margin-top:10px;align-items:end"><div class="field"><label for="adm-newpin">নতুন PIN</label><input type="password" id="adm-newpin" autocomplete="off"></div><button class="btn" id="adm-pinbtn">PIN বদলান</button></div>
           </div>
+          <div class="panel">
+        <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">AI সংযোগ (শুধু অ্যাডমিনের নিজের API Key)</div>
+        <div class="grid2" style="margin-bottom:10px">
+          <div class="field"><label for="ai-provider">AI সেবা</label><select id="ai-provider"><option value="gemini">Google Gemini (ফ্রি Key পাওয়া যায়)</option><option value="claude">Anthropic Claude</option><option value="openai">OpenAI</option></select></div>
+          <div class="field"><label for="ai-model">মডেল</label><input type="text" id="ai-model"></div>
+        </div>
+        <div class="field"><label for="ai-key">API Key</label><input type="text" id="ai-key" autocomplete="off" spellcheck="false" style="-webkit-text-security:disc" placeholder="এখানে Key পেস্ট করুন"></div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px"><input type="checkbox" id="ai-remember"> এই ব্রাউজারে Key মনে রাখুন</label>
+        <label style="display:flex;gap:8px;align-items:flex-start;margin-top:6px;font-size:13px" id="ai-web-wrap"><input type="checkbox" id="ai-web" style="margin-top:4px"> <span>অনলাইনে খুঁজে সাজেস্ট (Gemini-র Google Search সহ; পাঠ্য ও অনলাইন উৎস ধরে)</span></label>
+        <p class="hint" style="margin-top:8px">Key শুধু আপনার ব্রাউজার থেকে সরাসরি ওই AI সেবায় যায়, এই সাইটের কোনো সার্ভারে নয়। মনে রাখার টিক না দিলে ট্যাব বন্ধ হলে মুছে যায়। অন্যের কম্পিউটারে "মনে রাখুন" দেবেন না।</p>
+      </div>
+
         </div>
       </div>
 
@@ -587,7 +617,19 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
 </main>
 <div class="foot noprint">নমুনা প্রশ্নগুলো উদাহরণ হিসেবে দেওয়া। সরকারি/পাঠ্যবইয়ের সাথে মিলিয়ে নিন, আর নিজের প্রশ্নব্যাংক গড়তে "প্রশ্ন যুক্ত করুন" ব্যবহার করুন। আপনার যুক্ত করা প্রশ্ন এই ব্রাউজারে সংরক্ষিত থাকে।</div>
 <div class="toast" id="toast" role="status"></div>
+<div id="auth" class="modal noprint" hidden>
+  <form class="panel" id="authForm" style="max-width:380px;width:100%;margin:40px auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b id="authTitle" style="font-size:18px">লগইন</b><button type="button" class="btn sm" id="authClose">✕</button></div>
+    <div class="field" id="nameRow" style="margin-bottom:8px" hidden><label for="uname">আপনার নাম</label><input type="text" id="uname" autocomplete="name"></div>
+    <div class="field" style="margin-bottom:8px"><label for="email">ইমেইল</label><input type="text" id="email" inputmode="email" autocomplete="email"></div>
+    <div class="field" style="margin-bottom:8px"><label for="pass">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input type="password" id="pass" autocomplete="current-password"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="authGo">লগইন</button><button type="button" class="btn" id="google">Google দিয়ে প্রবেশ</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm" id="swap">নতুন অ্যাকাউন্ট খুলুন</button><button type="button" class="btn sm" id="forgot">পাসওয়ার্ড ভুলে গেছি</button></div>
+    <p class="hint" id="authMsg" style="margin-top:8px;color:var(--danger)" role="status"></p>
+  </form>
+</div>
+<script src="config.js" onerror="window.__nocfg=1"></script>
 <div id="endmark" hidden></div>
-<script src="app.js?v=7" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
+<script src="app.js?v=9" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
 </body>
-</html>
+                                       </html>
