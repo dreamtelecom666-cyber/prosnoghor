@@ -287,36 +287,43 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
 .seg-en { font-family: var(--en-font, 'Times New Roman',serif); unicode-bidi: isolate; }
 </style>
 <style id="paper-three-column">
-/* প্রশ্নপত্র নির্মাতা: বাম সেটআপ, মাঝখানে লাইভ প্রিভিউ, ডানে সাজেশন */
-.builder { display:grid; grid-template-columns:250px minmax(0,1fr) 310px; gap:16px; align-items:start; }
-.paper-left { min-width:0; display:flex; flex-direction:column; gap:12px; position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; }
-.paper-left .panel { padding:12px; }
-.paper-panel-title { font-family:var(--f-display); font-size:18px; margin:0 0 10px; }
+/* প্রশ্নপত্র নির্মাতা: স্ক্রিনশটের মতো বাম কন্ট্রোল, মাঝখানে লাইভ প্রিভিউ, ডানে সাজেশন */
+.builder { display:grid; grid-template-columns:minmax(205px,250px) minmax(260px,1fr) minmax(190px,260px); gap:10px; align-items:stretch; }
+.paper-left { min-width:0; display:flex; flex-direction:column; gap:9px; position:sticky; top:10px; max-height:calc(100vh - 20px); overflow:auto; background:#303030; color:#fff; padding:10px; border-radius:8px; }
+.paper-left .panel { padding:11px; background:#3a3a3a; color:#fff; border:1px solid #555; box-shadow:none; }
+.paper-panel-title { font-family:var(--f-display); font-size:17px; margin:0 0 10px; color:#fff; }
 .paper-left .field { margin-bottom:9px; }
-.paper-left .field select, .paper-left .field input, .paper-left .field textarea { width:100%; min-width:0; padding:7px 8px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+.paper-left .field label,.paper-left .lbl,.paper-left .hint { color:#eee; }
+.paper-left .field select, .paper-left .field input, .paper-left .field textarea { width:100%; min-width:0; padding:7px 8px; border:1px solid #aaa; border-radius:5px; background:#f4f4f4; color:#222; }
 .paper-left .mgroup-wrap { margin-top:10px; }
-.paper-left .mgroup { background:var(--gd); }
-.paper-left .mgroup > summary { font-size:13px; padding:8px 10px; }
-.paper-left .mgroup .mbody { padding:9px; }
+.paper-left .mgroup { background:#444; }
+.paper-left .mgroup > summary { font-size:13px; padding:8px 10px; color:#fff; }
+.paper-left .mgroup .mbody { padding:9px; background:#f5f5f5; color:#222; border-radius:0 0 6px 6px; }
+.paper-left .mgroup .mbody label { color:#222; }
 .paper-left .mgroup .grid2 { grid-template-columns:1fr 1fr; }
 .paper-left .paper-export { display:flex; flex-direction:column; gap:8px; }
 .builder .mid { min-width:0; display:block; }
-.builder .stage { min-width:0; padding:16px; }
-.builder .rail { min-width:0; position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; }
+.builder .stage { min-width:0; padding:12px; min-height:calc(100vh - 32px); background:#eee; }
+.builder .rail { min-width:0; position:sticky; top:10px; max-height:calc(100vh - 20px); overflow:auto; border-left:1px solid #aaa; padding-left:10px; }
+.builder .rail .rail-head { display:block; text-align:center; }
+.builder .rail .rail-head h2 { font-size:20px; line-height:1.4; }
 .builder .rail .sug-grid { grid-template-columns:1fr; }
-.builder .rail .qcard { padding:10px; }
+.builder .rail .qcard { padding:9px; }
 .builder .rail .qtext { max-height:none; }
-@media (min-width:1000px) and (max-width:1299px) {
-  .builder { grid-template-columns:220px minmax(0,1fr); }
-  .builder .rail { grid-column:1 / -1; position:static; max-height:none; }
-  .builder .rail .sug-grid { grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
+@media (min-width:640px) and (max-width:999px) {
+  .builder { grid-template-columns:160px minmax(260px,1fr) 150px; gap:6px; }
+  .paper-left { padding:6px; }
+  .paper-left .panel { padding:7px; }
+  .builder .stage { padding:6px; }
+  .builder .rail { padding-left:6px; }
+  .builder .rail .rail-head h2 { font-size:16px; }
 }
-@media (max-width:999px) {
+@media (max-width:639px) {
   .builder { grid-template-columns:1fr; }
   .paper-left { position:static; max-height:none; overflow:visible; }
   .builder .rail { position:static; max-height:none; overflow:visible; }
   .builder .rail .sug-grid { grid-template-columns:1fr; }
-  .builder .stage { padding:8px; }
+  .builder .stage { padding:8px; min-height:0; }
 }
 @media print {
   .paper-left { display:none !important; }
@@ -378,7 +385,7 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
       <button data-v="ai">✦ AI সাজেস্ট</button>
       <button data-v="add">প্রশ্ন যুক্ত করুন</button>
       <button data-v="admin" class="adm">অ্যাডমিন</button>
-      <button data-v="bank" class="cta">প্রশ্ন বানান</button>
+      <button data-v="paper" class="cta">প্রশ্ন বানান</button>
       <button id="authBtn" class="auth" type="button">👤 লগইন</button>
     </nav>
   </div>
@@ -391,7 +398,7 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
   <em>PSC • JSC • SSC • HSC • আলিম</em>
   <h2>পাবলিক পরীক্ষার প্রশ্নে<br><span>প্রশ্নপত্র বানান কয়েক মিনিটে</span></h2>
   <p>শ্রেণি, বিষয় ও অধ্যায় বেছে প্রশ্ন নিন, সাজান, তারপর পছন্দের কাগজে বা বুকলেটে প্রিন্ট করুন বা Word নিন।</p>
-  <div><a class="hbtn main" href="#bank" data-go="bank">প্রশ্ন বানান →</a> <a class="hbtn ghost" href="#steps" data-scroll="steps">কীভাবে কাজ করে</a></div>
+  <div><a class="hbtn main" href="#paper" data-go="paper">প্রশ্ন বানান →</a> <a class="hbtn ghost" href="#steps" data-scroll="steps">কীভাবে কাজ করে</a></div>
  </section>
 
    
