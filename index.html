@@ -232,8 +232,29 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
 
 .rail .qcard.cq .qtext { max-height: none; }
 .rail .qcard.cq .sub { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; margin-top: 4px; font-size: 13px; }
-@media (min-width: 1400px) { .builder { grid-template-columns: 340px minmax(0, 1fr) 320px; } }
-@media (min-width: 1000px) and (max-width: 1399px) { .builder { grid-template-columns: 340px minmax(0, 1fr); } .builder .rail { grid-column: 1 / -1; position: static; max-height: none; } }
+
+/* ---------- মেনুর ভেতরে পেইজ সেটআপ/লেআউট ---------- */
+.mgroup-wrap { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.mgroup { background: rgba(255,255,255,.1); border-radius: 10px; }
+.mgroup > summary { cursor: pointer; padding: 10px 12px; font-weight: 700; color: #fff; list-style: none; }
+.mgroup > summary::-webkit-details-marker { display: none; }
+.mgroup[open] > summary { border-bottom: 1px solid rgba(255,255,255,.18); }
+.mgroup .mbody { background: var(--surface); color: var(--ink); border-radius: 0 0 10px 10px; padding: 10px; text-align: left; }
+.mgroup .mbody .field { margin-bottom: 8px; }
+.mgroup .mbody .grid2 { grid-template-columns: 1fr 1fr; }
+.mid { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.mid .side { position: static; max-height: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; overflow: visible; }
+@media (min-width: 1000px) {
+  .topbar { width: 260px; }
+  main { margin-left: 260px; }
+  .nav button.auth, .nav button.cta { flex: none; }
+}
+@media (min-width: 1400px) { .builder { grid-template-columns: minmax(0, 1fr) 320px; } }
+@media (min-width: 1000px) and (max-width: 1399px) { .builder { grid-template-columns: minmax(0, 1fr); } .builder .rail { position: static; max-height: none; } }
+.modal .panel { background: var(--surface); }
+.payno { font-size: 22px; font-weight: 700; letter-spacing: 1px; text-align: center; background: var(--ok-soft); border-radius: 10px; padding: 8px; margin: 8px 0; }
+.sheet { position: relative; }
+body.locked .sheet::after { content: 'নমুনা'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 110px; color: rgba(192,57,43,.18); transform: rotate(-30deg); pointer-events: none; }
 
 @media print {
   main { margin-left: 0 !important; }
@@ -320,6 +341,30 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
       <button data-v="admin" class="adm">অ্যাডমিন</button>
       <button data-v="bank" class="cta">প্রশ্ন বানান</button>
       <button id="authBtn" class="auth" type="button">👤 লগইন</button>
+      <div class="mgroup-wrap noprint">
+        <details class="mgroup" id="mg-setup"><summary>📄 পেইজ সেটআপ</summary><div class="mbody">
+        <div class="field" style="margin-bottom:8px"><label for="h-title">শিরোনাম</label><input type="text" id="h-title" value="বার্ষিক পরীক্ষা – ২০২৬"></div>
+        <div class="grid2" style="margin-bottom:8px">
+          <div class="field"><label for="h-class">শ্রেণি</label><input type="text" id="h-class"></div>
+          <div class="field"><label for="h-subject">বিষয়</label><input type="text" id="h-subject"></div>
+          <div class="field"><label for="h-time">সময়</label><input type="text" id="h-time" value="সময়: ২ ঘণ্টা"></div>
+          <div class="field"><label for="h-marks">পূর্ণমান</label><input type="text" id="h-marks" placeholder="অটো"></div>
+        </div>
+        <div class="field"><label for="h-note">নির্দেশনা</label><textarea id="h-note" rows="2">(দ্রষ্টব্য: ডান পাশের সংখ্যা প্রশ্নের পূর্ণমান জ্ঞাপক। সকল প্রশ্নের উত্তর দিতে হবে।)</textarea></div></div></details>
+        <details class="mgroup" id="mg-layout"><summary>🧩 পেইজ লেআউট</summary><div class="mbody">
+        <div class="grid2">
+          <div class="field"><label for="s-cols">কলাম</label><select id="s-cols"><option value="2">২ কলাম</option><option value="1">১ কলাম</option></select></div>
+          <div class="field"><label for="s-size">ফন্ট সাইজ (pt)</label><input type="number" id="s-size" value="11" min="8" max="16" step="0.5"></div>
+          <div class="field"><label for="s-font">বাংলা ফন্ট</label><select id="s-font"><option value="noto">Noto Serif Bengali</option><option value="kalpurush">Kalpurush</option><option value="solaiman">SolaimanLipi</option><option value="nikosh">Nikosh</option><option value="sutonny">SutonnyOMJ</option></select></div>
+          <div class="field"><label for="s-digits">সংখ্যা</label><select id="s-digits"><option value="keep">যেমন লেখা</option><option value="bn">বাংলা</option><option value="en">ইংরেজি</option></select></div>
+        </div>
+        <div class="lbl" style="margin-top:12px">প্রতি প্রশ্নের মান</div>
+        <div class="grid2">
+          <div class="field"><label for="m-mcq">MCQ</label><input type="number" id="m-mcq" value="1" min="0" step="0.5"></div>
+          <div class="field"><label for="m-fill">শূন্যস্থান</label><input type="number" id="m-fill" value="1" min="0" step="0.5"></div>
+          <div class="field"><label for="m-short">সংক্ষিপ্ত</label><input type="number" id="m-short" value="2" min="0" step="0.5"></div>
+        </div></div></details>
+      </div>
     </nav>
   </div>
 </header>
@@ -418,33 +463,8 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
 <!-- ============ প্রশ্নপত্র ============ -->
 <section class="view" id="view-paper" hidden>
   <div class="builder">
-    <aside class="side noprint">
-      <div class="panel">
-        <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">পরীক্ষার তথ্য</div>
-        <div class="field" style="margin-bottom:8px"><label for="h-title">শিরোনাম</label><input type="text" id="h-title" value="বার্ষিক পরীক্ষা – ২০২৬"></div>
-        <div class="grid2" style="margin-bottom:8px">
-          <div class="field"><label for="h-class">শ্রেণি</label><input type="text" id="h-class"></div>
-          <div class="field"><label for="h-subject">বিষয়</label><input type="text" id="h-subject"></div>
-          <div class="field"><label for="h-time">সময়</label><input type="text" id="h-time" value="সময়: ২ ঘণ্টা"></div>
-          <div class="field"><label for="h-marks">পূর্ণমান</label><input type="text" id="h-marks" placeholder="অটো"></div>
-        </div>
-        <div class="field"><label for="h-note">নির্দেশনা</label><textarea id="h-note" rows="2">(দ্রষ্টব্য: ডান পাশের সংখ্যা প্রশ্নের পূর্ণমান জ্ঞাপক। সকল প্রশ্নের উত্তর দিতে হবে।)</textarea></div>
-      </div>
-      <div class="panel">
-        <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">লেআউট ও ফন্ট</div>
-        <div class="grid2">
-          <div class="field"><label for="s-cols">কলাম</label><select id="s-cols"><option value="2">২ কলাম</option><option value="1">১ কলাম</option></select></div>
-          <div class="field"><label for="s-size">ফন্ট সাইজ (pt)</label><input type="number" id="s-size" value="11" min="8" max="16" step="0.5"></div>
-          <div class="field"><label for="s-font">বাংলা ফন্ট</label><select id="s-font"><option value="noto">Noto Serif Bengali</option><option value="kalpurush">Kalpurush</option><option value="solaiman">SolaimanLipi</option><option value="nikosh">Nikosh</option><option value="sutonny">SutonnyOMJ</option></select></div>
-          <div class="field"><label for="s-digits">সংখ্যা</label><select id="s-digits"><option value="keep">যেমন লেখা</option><option value="bn">বাংলা</option><option value="en">ইংরেজি</option></select></div>
-        </div>
-        <div class="lbl" style="margin-top:12px">প্রতি প্রশ্নের মান</div>
-        <div class="grid2">
-          <div class="field"><label for="m-mcq">MCQ</label><input type="number" id="m-mcq" value="1" min="0" step="0.5"></div>
-          <div class="field"><label for="m-fill">শূন্যস্থান</label><input type="number" id="m-fill" value="1" min="0" step="0.5"></div>
-          <div class="field"><label for="m-short">সংক্ষিপ্ত</label><input type="number" id="m-short" value="2" min="0" step="0.5"></div>
-        </div>
-      </div>
+    <div class="mid">
+      <aside class="side noprint">
       <div class="panel">
         <div class="results-head" style="margin-bottom:8px"><div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin:0">বাছাই করা প্রশ্ন <span id="bk-n">(০)</span></div><button class="btn sm danger" id="bk-clear" style="margin-left:auto">সব মুছুন</button></div>
         <div class="basket" id="basket"></div>
@@ -455,8 +475,10 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
         <button class="btn" id="b-docx">Word (.docx) নামান</button>
         <p class="hint">Word ফাইলে গণিত সম্পাদনাযোগ্য Equation হিসেবে যায়। প্রিন্ট ডায়ালগে "Save as PDF" বেছে নিন।</p>
       </div>
-    </aside>
-    <div class="stage"><div class="sheet" id="sheet"></div></div>
+      </aside>
+      <div class="stage"><div class="sheet" id="sheet"></div></div>
+    </div>
+
   </div>
 </section>
 
@@ -587,6 +609,18 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
             <p class="hint" style="margin-top:8px">সব শিক্ষকের জন্য প্রশ্ন দেখাতে নামানো <code>questions-db.json</code> ফাইলটি এই HTML ফাইলের পাশে (একই ফোল্ডারে বা GitHub-এ) রাখুন। সাইট খোলার সময় ফাইলটি নিজে নিজে পড়ে নেবে।</p>
             <div class="grid2" style="margin-top:10px;align-items:end"><div class="field"><label for="adm-newpin">নতুন PIN</label><input type="password" id="adm-newpin" autocomplete="off"></div><button class="btn" id="adm-pinbtn">PIN বদলান</button></div>
           </div>
+          <div class="panel" id="adm-pay-panel">
+            <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">পেমেন্ট (দাম ও অনুমোদন)</div>
+            <div class="grid2" style="margin-bottom:8px">
+              <div class="field"><label for="adm-pmode">পদ্ধতি</label><select id="adm-pmode"><option value="auto">অটো (আইডি দিলেই ডাউনলোড)</option><option value="approval">অনুমোদন (আমি দেখে অনুমোদন দেব)</option></select></div>
+              <div class="field"><label for="adm-prate">প্রতি প্রশ্ন (টাকা)</label><input type="number" id="adm-prate" step="0.5"></div>
+              <div class="field"><label for="adm-pmin">সর্বনিম্ন (টাকা)</label><input type="number" id="adm-pmin" step="1"></div>
+            </div>
+            <div class="field"><label for="adm-psubs">বিষয়ভিত্তিক দাম (প্রতি লাইনে: বিষয়=টাকা)</label><textarea id="adm-psubs" rows="3"></textarea></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn pri" id="adm-psave">দাম ও পদ্ধতি সংরক্ষণ</button><button class="btn" id="adm-pload">পেমেন্ট তালিকা আনুন</button></div>
+            <p class="hint" id="adm-pmsg" style="margin-top:6px" role="status"></p>
+            <div id="adm-plist" style="margin-top:8px"></div>
+          </div>
           <div class="panel">
         <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">AI সংযোগ (শুধু অ্যাডমিনের নিজের API Key)</div>
         <div class="grid2" style="margin-bottom:10px">
@@ -635,8 +669,21 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
     <p class="hint" id="authInfo" style="margin-top:6px;font-size:12px"></p>
   </form>
 </div>
+<div id="pay" class="modal noprint" hidden>
+  <form class="panel" id="payForm" style="max-width:400px;width:100%;margin:30px auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:18px">ডাউনলোডের জন্য পেমেন্ট</b><button type="button" class="btn sm" id="payClose">✕</button></div>
+    <p id="payInfo" class="hint"></p>
+    <div class="payno" id="payNo"></div>
+    <div style="margin-bottom:8px"><button type="button" class="btn sm" id="payCopy">নম্বর কপি করুন</button></div>
+    <div class="field" style="margin-bottom:8px"><label for="pm">কোন মাধ্যমে পাঠালেন</label><select id="pm"><option>বিকাশ</option><option>নগদ</option><option>রকেট</option></select></div>
+    <div class="field" style="margin-bottom:8px"><label for="trx">ট্রানজেকশন আইডি (TrxID)</label><input type="text" id="trx" autocomplete="off" placeholder="যেমন: 9A7B6C5D4E"></div>
+    <div class="field" style="margin-bottom:8px"><label for="sender">যে নম্বর থেকে টাকা পাঠিয়েছেন</label><input type="tel" id="sender" placeholder="01XXXXXXXXX"></div>
+    <button class="btn pri" id="payGo" style="width:100%">জমা দিন</button>
+    <p class="hint" id="payMsg" style="margin-top:8px" role="status"></p>
+  </form>
+</div>
 <script src="config.js" onerror="window.__nocfg=1"></script>
 <div id="endmark" hidden></div>
-<script src="app.js?v=11" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
+<script src="app.js?v=12" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
 </body>
 </html>
