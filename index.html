@@ -311,21 +311,14 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
 .builder .rail .qcard { padding:9px; }
 .builder .rail .qtext { max-height:none; }
 .paper-rail-slot { min-width:0; display:flex; flex-direction:column; gap:10px; }
-.paper-rail-slot > .rail { position:static; max-height:none; overflow:visible; border-left:0; padding:0; }
-.paper-suggestions { padding:12px; margin-bottom:0; }
-.paper-suggest-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
-.paper-suggest-head .paper-panel-title { color:var(--ink); margin-bottom:2px; }
-.paper-sug-count { font-size:12px; color:var(--muted); white-space:nowrap; }
-.paper-sug-list { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
-.paper-sug-item { border:1px solid var(--line); border-radius:9px; padding:9px; background:#fff; }
-.paper-sug-item .meta { margin-bottom:5px; }
-.paper-sug-item .paper-sug-text { font-size:13px; line-height:1.5; max-height:115px; overflow:auto; }
-.paper-sug-item .paper-sug-add { margin-top:7px; width:100%; padding:5px 9px; }
-.paper-sug-item.selected { border-color:var(--ok); background:var(--ok-soft); }
-.paper-sug-item.selected .paper-sug-add { background:#fff; color:var(--ok); border-color:var(--ok); }
-.paper-sug-pager { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:10px; font-size:12px; }
-.paper-sug-pager button { padding:4px 8px; }
-.paper-question-controls { padding:12px; margin-top:0; }
+.paper-rail-slot > .rail { position:sticky; top:8px; height:calc(100vh - 16px); max-height:calc(100vh - 16px); min-height:0; overflow:hidden; display:flex; flex-direction:column; border-left:0; padding:0; }
+.paper-rail-slot > .rail .sug-grid { display:flex; flex:1 1 auto; min-height:0; overflow-y:auto; flex-direction:column; gap:8px; }
+.paper-rail-slot > .rail .sug-grid .qcard { flex:0 0 auto; }
+.paper-rail-slot > .rail .rail-head { flex:0 0 auto; position:sticky; top:0; z-index:2; background:var(--surface); padding:5px 0 8px; }
+.sug-pager { display:flex; align-items:center; justify-content:space-between; gap:6px; flex:0 0 auto; padding:8px 0 2px; background:var(--surface); border-top:1px solid var(--line); }
+.sug-pager .btn { min-width:68px; }
+.sug-pager .page-label { font-size:12px; color:var(--muted); text-align:center; }
+.paper-question-controls { padding:12px; margin-top:10px; }
 .paper-question-controls .field { min-width:0; margin:6px 0; }
 .paper-question-controls input { width:100%; min-width:0; }
 .paper-question-controls .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
@@ -333,14 +326,15 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
 .sheet.landscape { width:297mm; min-height:210mm; }
 @media (max-width:639px) {
   .paper-rail-slot { display:flex; flex-direction:column; }
-  .paper-rail-slot > .rail { order:0; }
+  .paper-rail-slot > .rail { order:0; position:static; height:65vh; max-height:65vh; }
 }
 @media (min-width:640px) and (max-width:999px) {
-  .builder { grid-template-columns:160px minmax(260px,1fr) 150px; gap:6px; }
+  .builder { grid-template-columns:132px minmax(230px,1fr) 158px; gap:6px; }
   .paper-left { padding:6px; }
   .paper-left .panel { padding:7px; }
-  .builder .stage { padding:6px; }
+  .builder .stage { padding:8px; min-height:calc(100vh - 100px); }
   .builder .rail { padding-left:6px; }
+  .paper-rail-slot > .rail { max-height:calc(100vh - 16px); }
   .builder .rail .rail-head h2 { font-size:16px; }
 }
 @media (max-width:639px) {
@@ -500,8 +494,9 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
       <div class="qlist" id="qlist"></div>
     </div>
     <aside class="rail noprint" id="sug" aria-label="সাজেস্ট করা প্রশ্ন" hidden>
-      <div class="rail-head"><h2 id="sug-title">সাজেস্ট করা প্রশ্ন</h2><button class="btn sm" id="sug-more">↻ রিফ্রেশ</button></div>
+      <div class="rail-head"><h2 id="sug-title">সাজেস্ট ৩০ টি প্রশ্ন</h2></div>
       <div class="sug-grid" id="sug-list"></div>
+      <div class="sug-pager"><button class="btn sm" id="sug-prev" type="button">← Previous</button><span class="page-label" id="sug-page-label">১ / ৩</span><button class="btn sm" id="sug-next" type="button">Next →</button></div>
     </aside>
 
   </div>
@@ -515,7 +510,8 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
         <h2 class="paper-panel-title">⚙️ প্রশ্ন সেটআপ</h2>
         <div class="field"><label for="paper-class">শ্রেণি</label><select id="paper-class"></select></div>
         <div class="field"><label for="paper-subject">বিষয়</label><select id="paper-subject"></select></div>
-        <div class="field"><label for="paper-type">প্রশ্নের ধরন</label><select id="paper-type"><option value="all">সব ধরনের প্রশ্ন</option><option value="mcq">MCQ</option><option value="fill">শূন্যস্থান</option><option value="short">সংক্ষিপ্ত</option><option value="cq">সৃজনশীল প্রশ্ন (CQ)</option></select></div>
+        <div class="field"><label for="paper-type">প্রশ্নের ধরন</label><select id="paper-type"><option value="all">সব ধরনের প্রশ্ন</option><option value="cq">সৃজনশীল প্রশ্ন</option></select></div>
+        <div class="field" id="paper-cq-count-wrap" hidden><label for="paper-cq-count">কয়টি সৃজনশীল প্রশ্ন যুক্ত করবেন?</label><input type="number" id="paper-cq-count" value="2" min="1" max="30"></div>
         <div class="mgroup-wrap" id="paper-menu-slot">
           <details class="mgroup" id="mg-setup" open><summary>📄 পেইজ সেটআপ</summary><div class="mbody">
           <div class="field" style="margin-bottom:8px"><label for="h-institution">প্রতিষ্ঠানের নাম</label><input type="text" id="h-institution" placeholder="প্রতিষ্ঠানের নাম লিখুন"></div><div class="field" style="margin-bottom:8px"><label for="h-title">শিরোনাম</label><input type="text" id="h-title" value="বার্ষিক পরীক্ষা – ২০২৬"></div>
@@ -552,11 +548,6 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
       <div class="stage"><div class="sheet" id="sheet"></div></div>
     </div>
     <div class="paper-rail-slot">
-      <div class="panel paper-suggestions noprint" aria-label="ডাটাবেইজ থেকে প্রশ্ন সাজেশন">
-        <div class="paper-suggest-head"><div><h3 class="paper-panel-title">📚 সাজেস্ট করা প্রশ্ন</h3><div class="lbl" id="paper-sug-meta">নির্বাচিত শ্রেণি ও বিষয় অনুযায়ী</div></div><span class="paper-sug-count" id="paper-sug-count">০টি</span></div>
-        <div id="paper-sug-list" class="paper-sug-list" aria-live="polite"></div>
-        <div class="paper-sug-pager"><button class="btn sm" id="paper-sug-prev" type="button" disabled>← Previous</button><span id="paper-sug-page">পৃষ্ঠা ১</span><button class="btn sm" id="paper-sug-next" type="button" disabled>Next →</button></div>
-      </div>
       <div class="panel paper-question-controls noprint">
         <h3 class="paper-panel-title">🧮 প্রশ্ন সেটআপ</h3>
         <div class="lbl">ডাটাবেইজ থেকে স্বয়ংক্রিয়ভাবে প্রশ্ন বাছাই</div>
