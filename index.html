@@ -286,6 +286,22 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
 .seg-ar { font-family: var(--ar-font, 'Amiri','Traditional Arabic',serif); font-size: calc(1em * var(--ar-scale, 1.15)); line-height: 1.7; unicode-bidi: isolate; }
 .seg-en { font-family: var(--en-font, 'Times New Roman',serif); unicode-bidi: isolate; }
 </style>
+<style id="paper-fixed">
+/* প্রশ্নপত্র: তিন কলাম স্থির উচ্চতায়; প্রিভিউ বাকি জায়গা জুড়ে, সাজেস্ট বক্স স্থির */
+.paper-quick { padding:11px; }
+.paper-quick .hint { font-size:12px; margin:4px 0 8px; }
+.builder .stage { scrollbar-gutter:stable; }
+@media (min-width:1000px) {
+  body.paper-mode main { max-width:none; padding:8px 12px; }
+  body.paper-mode .foot { display:none; }
+  body.paper-mode .builder { height:calc(100vh - 16px); align-items:stretch; grid-template-columns:minmax(220px,260px) minmax(0,1fr) minmax(250px,330px); gap:10px; }
+  body.paper-mode .builder .paper-left { position:static; height:100%; max-height:none; overflow:auto; }
+  body.paper-mode .builder .mid { height:100%; min-height:0; display:flex; }
+  body.paper-mode .builder .stage { flex:1 1 auto; width:100%; height:100%; min-height:0; overflow:auto; }
+  body.paper-mode .paper-rail-slot { height:100%; min-height:0; }
+  body.paper-mode .paper-rail-slot > .rail { position:static; height:100%; max-height:none; }
+}
+</style>
 <style id="paper-three-column">
 /* প্রশ্নপত্র নির্মাতা: স্ক্রিনশটের মতো বাম কন্ট্রোল, মাঝখানে লাইভ প্রিভিউ, ডানে সাজেশন */
 .builder { display:grid; grid-template-columns:minmax(205px,250px) minmax(260px,1fr) minmax(190px,260px); gap:10px; align-items:stretch; }
@@ -494,9 +510,9 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
       <div class="qlist" id="qlist"></div>
     </div>
     <aside class="rail noprint" id="sug" aria-label="সাজেস্ট করা প্রশ্ন" hidden>
-      <div class="rail-head"><h2 id="sug-title">সাজেস্ট ৩০ টি প্রশ্ন</h2></div>
+      <div class="rail-head"><h2 id="sug-title">সাজেস্ট ৩০ টি প্রশ্ন</h2><button class="btn sm" id="sug-more" type="button">↻ অন্য ৩০টি</button></div>
       <div class="sug-grid" id="sug-list"></div>
-      <div class="sug-pager"><button class="btn sm" id="sug-prev" type="button">← Previous</button><span class="page-label" id="sug-page-label">১ / ৩</span><button class="btn sm" id="sug-next" type="button">Next →</button></div>
+      <div class="sug-pager"><button class="btn sm" id="sug-prev" type="button">← আগের</button><span class="page-label" id="sug-page-label">১ / ৩</span><button class="btn sm" id="sug-next" type="button">পরের →</button></div>
     </aside>
 
   </div>
@@ -533,21 +549,6 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
 </div></details>
         </div>
       </div>
-      <div class="panel">
-        <div class="results-head" style="margin-bottom:8px"><div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin:0">বাছাই করা প্রশ্ন <span id="bk-n">(০)</span></div><button class="btn sm danger" id="bk-clear" style="margin-left:auto">সব মুছুন</button></div>
-        <div class="basket" id="basket"></div>
-        <p class="hint" style="margin-top:8px">প্রশ্নপত্রে ধরন অনুযায়ী ভাগ হয়ে নম্বর নিজে বসে যায়। ↑↓ দিয়ে ক্রম বদলান।</p>
-      </div>
-      <div class="panel paper-export">
-        <button class="btn pri" id="b-print">প্রিন্ট / PDF</button>
-        <button class="btn" id="b-docx">Word (.docx) নামান</button>
-        <p class="hint">Word ফাইলে গণিত সম্পাদনাযোগ্য Equation হিসেবে যায়।</p>
-      </div>
-    </aside>
-    <div class="mid">
-      <div class="stage"><div class="sheet" id="sheet"></div></div>
-    </div>
-    <div class="paper-rail-slot">
       <div class="panel paper-question-controls noprint">
         <h3 class="paper-panel-title">🧮 প্রশ্ন সেটআপ</h3>
         <div class="lbl">ডাটাবেইজ থেকে স্বয়ংক্রিয়ভাবে প্রশ্ন বাছাই</div>
@@ -565,6 +566,28 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
           <div class="field"><label for="m-short">সংক্ষিপ্ত</label><input type="number" id="m-short" value="2" min="0" step="0.5"></div>
         </div>
       </div>
+      <div class="panel paper-quick noprint">
+        <h3 class="paper-panel-title">✍️ নিজে প্রশ্ন লিখুন</h3>
+        <div class="field"><label for="q-type">ধরন</label><select id="q-type"><option value="short">সংক্ষিপ্ত</option><option value="fill">শূন্যস্থান</option><option value="mcq">MCQ</option><option value="cq">সৃজনশীল</option></select></div>
+        <div class="field"><textarea id="q-text" rows="5" placeholder="প্রতি লাইনে একটি প্রশ্ন লিখুন"></textarea></div>
+        <p class="hint" id="q-hint">সংক্ষিপ্ত ও শূন্যস্থান: প্রতি লাইনে একটি প্রশ্ন। MCQ: প্রশ্নের পর ক. খ. গ. ঘ. দিন। সৃজনশীল: উদ্দীপক, নিচে ক/খ/গ/ঘ (প্রশ্ন | মান), প্রতি প্রশ্নের মাঝে ফাঁকা লাইন।</p>
+        <button class="btn pri" id="q-add" type="button">প্রশ্নপত্রে যুক্ত করুন</button>
+      </div>
+      <div class="panel">
+        <div class="results-head" style="margin-bottom:8px"><div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin:0">বাছাই করা প্রশ্ন <span id="bk-n">(০)</span></div><button class="btn sm danger" id="bk-clear" style="margin-left:auto">সব মুছুন</button></div>
+        <div class="basket" id="basket"></div>
+        <p class="hint" style="margin-top:8px">প্রশ্নপত্রে ধরন অনুযায়ী ভাগ হয়ে নম্বর নিজে বসে যায়। ↑↓ দিয়ে ক্রম বদলান।</p>
+      </div>
+      <div class="panel paper-export">
+        <button class="btn pri" id="b-print">প্রিন্ট / PDF</button>
+        <button class="btn" id="b-docx">Word (.docx) নামান</button>
+        <p class="hint">Word ফাইলে গণিত সম্পাদনাযোগ্য Equation হিসেবে যায়।</p>
+      </div>
+    </aside>
+    <div class="mid">
+      <div class="stage"><div class="sheet" id="sheet"></div></div>
+    </div>
+    <div class="paper-rail-slot">
     </div>
   </div>
 </section>
@@ -771,6 +794,6 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
 </div>
 <script src="config.js" onerror="window.__nocfg=1"></script>
 <div id="endmark" hidden></div>
-<script src="app.js?v=12" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
+<script src="app.js?v=13" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
 </body>
 </html>
