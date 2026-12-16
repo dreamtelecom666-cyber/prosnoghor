@@ -6,7 +6,8 @@
 <title>প্রশ্নঘর — স্মার্ট প্রশ্নপত্র মেকার</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet"></noscript>
 <style id="print-page">@page { size: A4 portrait; margin: 0; }</style>
 <style>
 :root {
@@ -96,6 +97,8 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
 .tag.dupn { background: var(--mark-soft); color: var(--mark); font-weight: 700; }
 .qcard.rv.exact { opacity: .65; }
 .qcard.rv.near { border-color: var(--mark); }
+.dbm-tree details { margin: 4px 0 4px 10px; } .dbm-tree summary { cursor: pointer; padding: 3px 0; } .dbm-leaf { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 3px 0 3px 18px; cursor: pointer; font: inherit; color: var(--ink); } .dbm-leaf:hover { background: var(--ok-soft, #eef); }
+.qlist > .qcard { content-visibility: auto; contain-intrinsic-size: auto 150px; }
 .sel-sm { padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: 13px; }
 .stbl { width: 100%; border-collapse: collapse; font-size: 13px; }
 .stbl th, .stbl td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; }
@@ -682,7 +685,7 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
     </div>
 
     <div id="adm-panel" hidden>
-      <div class="results-head"><h2>অ্যাডমিন • PDF থেকে প্রশ্ন ইমপোর্ট</h2><div class="sp"><button class="btn" id="adm-logout">বের হোন</button></div></div>
+      <div class="results-head"><h2>অ্যাডমিন • PDF থেকে প্রশ্ন ইমপোর্ট</h2><div class="sp"><a class="btn" href="#dbm" onclick="document.getElementById('dbm').scrollIntoView({behavior:'smooth'});return false">↓ ডেটাবেস ম্যানেজার</a><button class="btn" id="adm-logout">বের হোন</button></div></div>
       <div class="addwrap">
         <div style="display:flex;flex-direction:column;gap:14px">
           <div class="panel">
@@ -690,7 +693,7 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
             <div class="grid2" style="margin-bottom:8px">
               <div class="field"><label for="adm-class">শ্রেণি</label><select id="adm-class"></select></div>
               <div class="field"><label for="adm-subject">বিষয়</label><select id="adm-subject"></select></div>
-              <div class="field"><label for="adm-chapter">অধ্যায় (ঐচ্ছিক)</label><input type="text" id="adm-chapter" list="adm-chapter-list" placeholder="নির্বাচন করুন বা লিখুন"><datalist id="adm-chapter-list"></datalist></div>
+              <div class="field"><label for="adm-chapter">অধ্যায় (আবশ্যক)</label><input type="text" id="adm-chapter" list="adm-chapter-list" placeholder="নির্বাচন করুন বা লিখুন"><datalist id="adm-chapter-list"></datalist></div>
               <div class="field"><label for="adm-exam">পরীক্ষা / উৎস</label><input type="text" id="adm-exam" placeholder="যেমন: PSC ২০২৪, ঢাকা বোর্ড SSC ২০২৩"></div>
               <div class="field"><label for="adm-marks">প্রতি প্রশ্নের মান (ঐচ্ছিক)</label><input type="text" id="adm-marks" placeholder="১"></div>
               <div class="field"><label for="adm-type">প্রশ্নের ধরন</label><select id="adm-type"><option value="">অটো শনাক্ত</option><option value="mcq">সব MCQ</option><option value="fill">সব শূন্যস্থান</option><option value="short">সব সংক্ষিপ্ত</option><option value="cq">সব সৃজনশীল</option></select></div>
@@ -760,6 +763,38 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
         <p class="hint" style="margin-bottom:10px">যে প্রশ্ন ডেটাবেসে বা নমুনায় হুবহু আছে, সেটা কখনো দ্বিতীয়বার যোগ হয় না। "প্রায় একই" প্রশ্ন নিজে বাছলে তবেই যোগ হবে।</p>
         <div class="qlist" id="adm-list"></div>
       </div>
+
+      <div class="panel" id="dbm" style="margin-top:14px">
+        <div class="results-head" style="margin-bottom:8px"><h2 style="font-size:17px">৪. ডেটাবেস ম্যানেজার • সম্পাদনা, মোছা ও রিলিজ</h2></div>
+        <p class="hint" style="margin-bottom:10px">যোগ করা প্রশ্ন প্রথমে <b>খসড়া</b> থাকে (শুধু আপনি দেখেন)। শ্রেণি → বিষয় → অধ্যায় বেছে ঠিকঠাক দেখে নিয়ে <b>রিলিজ</b> করলে সব ব্যবহারকারী পাবেন। কিছু না বেছে বোতাম চাপলে বর্তমান তালিকার সবগুলোর ওপর কাজ হয়; টিক দিলে শুধু টিক দেওয়াগুলোর ওপর।</p>
+        <details style="margin-bottom:10px"><summary class="hint" style="cursor:pointer">সব শ্রেণি–বিষয়–অধ্যায় এক নজরে (ক্লিক করে খুলুন)</summary><div id="dbm-tree" class="dbm-tree"></div></details>
+        <div class="grid2" style="margin-bottom:8px">
+          <div class="field"><label for="dbm-class">শ্রেণি</label><select id="dbm-class"></select></div>
+          <div class="field"><label for="dbm-subject">বিষয়</label><select id="dbm-subject"></select></div>
+          <div class="field"><label for="dbm-chapter">অধ্যায়</label><select id="dbm-chapter"></select></div>
+          <div class="field"><label for="dbm-type">ধরন</label><select id="dbm-type"><option value="">সব ধরন</option><option value="mcq">MCQ</option><option value="fill">শূন্যস্থান</option><option value="short">সংক্ষিপ্ত</option><option value="cq">সৃজনশীল</option></select></div>
+          <div class="field"><label for="dbm-st">অবস্থা</label><select id="dbm-st"><option value="">সব</option><option value="draft">খসড়া</option><option value="rel">প্রকাশিত (ক্লাউড)</option><option value="file">ফাইলে প্রকাশিত</option></select></div>
+          <div class="field"><label for="dbm-q">খুঁজুন</label><input type="text" id="dbm-q" placeholder="শব্দ বা পরীক্ষার নাম"></div>
+        </div>
+        <p class="hint" id="dbm-sum" style="margin-bottom:8px"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <button class="btn sm" id="dbm-selall">তালিকার সব বাছুন</button><button class="btn sm" id="dbm-selnone">বাছাই বাতিল</button>
+          <button class="btn pri" id="dbm-rel">🚀 রিলিজ</button><button class="btn" id="dbm-unrel">↩ প্রত্যাহার</button><button class="btn danger" id="dbm-del">🗑 মুছুন</button>
+          <button class="btn sm" id="dbm-reload" hidden>↻ ক্লাউড থেকে নতুন করে আনুন</button>
+        </div>
+        <p class="hint" id="dbm-nofb" hidden style="margin-bottom:8px">Firebase চালু নেই বলে ক্লাউডে রিলিজ করা যাচ্ছে না। এ অবস্থায় উপরের "questions-db.json নামান" দিয়ে ফাইল নামিয়ে সাইটের ফোল্ডারে আপলোড করলেই সেটাই রিলিজ।</p>
+        <p class="hint" id="dbm-msg" role="status" style="margin-bottom:8px"></p>
+        <datalist id="dbm-chlist"></datalist>
+        <div class="qlist" id="dbm-list"></div>
+        <details style="margin-top:12px"><summary class="hint" style="cursor:pointer">Firestore Rules (একবার বসাতে হবে)</summary>
+          <p class="hint" style="margin:6px 0">রিলিজ করা প্রশ্ন <code>qbank</code> কালেকশনে জমা হয়। Firebase Console → Firestore → Rules-এ আপনার আগের নিয়মের ভেতরে এই অংশ যোগ করুন (অ্যাডমিন ইমেইল বদলে নিন)। এটা না বসালে রিলিজ বা ব্যবহারকারীর লোড দুটোই আটকাবে।</p>
+          <pre style="white-space:pre-wrap;background:var(--surface-2,#f4f4f4);padding:10px;border-radius:8px;font-size:12px;direction:ltr;text-align:left">match /qbank/{id} {
+  allow read: if resource.data.status == 'released'
+              || (request.auth != null &amp;&amp; request.auth.token.email in ['admin@example.com']);
+  allow write: if request.auth != null &amp;&amp; request.auth.token.email in ['admin@example.com'];
+}</pre>
+        </details>
+      </div>
     </div>
   </div>
 </section>
@@ -794,6 +829,6 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
 </div>
 <script src="config.js" onerror="window.__nocfg=1"></script>
 <div id="endmark" hidden></div>
-<script src="app.js?v=13" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
+<script src="app.js?v=14" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
 </body>
 </html>
