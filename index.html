@@ -700,6 +700,7 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
             </div>
             <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin:12px 0 6px">২. PDF দিন</div>
             <div class="field"><label for="adm-file">এক বা একাধিক PDF</label><input type="file" id="adm-file" accept="application/pdf,.pdf" multiple></div>
+            <div class="field" style="margin-top:8px"><label for="adm-txt">অথবা টেক্সট ফাইল (.txt) — বাছলেই পড়া শুরু হবে</label><input type="file" id="adm-txt" accept=".txt,text/plain" multiple></div>
             <label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-size:13px"><input type="checkbox" id="adm-twocol"> PDF-এর পাতা ২ কলামে সাজানো (বাঁ কলাম আগে, তারপর ডান কলাম পড়বে)</label>
             <button class="btn pri" id="adm-read" style="width:100%">PDF পড়ুন ও প্রশ্ন বের করুন</button>
             <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">PDF না থাকলে কপি করা লেখা পেস্ট করুন</summary>
@@ -830,6 +831,6 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
 </div>
 <script src="config.js" onerror="window.__nocfg=1"></script>
 <div id="endmark" hidden></div>
-<script src="app.js?v=15" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
+<script src="app.js?v=16" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
 </body>
 </html>
