@@ -693,7 +693,7 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
             <div class="grid2" style="margin-bottom:8px">
               <div class="field"><label for="adm-class">শ্রেণি</label><select id="adm-class"></select></div>
               <div class="field"><label for="adm-subject">বিষয়</label><select id="adm-subject"></select></div>
-              <div class="field"><label for="adm-chapter">অধ্যায় (আবশ্যক)</label><input type="text" id="adm-chapter" list="adm-chapter-list" placeholder="নির্বাচন করুন বা লিখুন"><datalist id="adm-chapter-list"></datalist></div>
+              <div class="field"><label for="adm-chapter">অধ্যায় (একাধিক হলে কমা , দিয়ে আলাদা)</label><input type="text" id="adm-chapter" list="adm-chapter-list" placeholder="PDF-এ 'অধ্যায় ১:' লেখা থাকলে অটো। নয়তো এখানে লিখুন"><datalist id="adm-chapter-list"></datalist></div>
               <div class="field"><label for="adm-exam">পরীক্ষা / উৎস</label><input type="text" id="adm-exam" placeholder="যেমন: PSC ২০২৪, ঢাকা বোর্ড SSC ২০২৩"></div>
               <div class="field"><label for="adm-marks">প্রতি প্রশ্নের মান (ঐচ্ছিক)</label><input type="text" id="adm-marks" placeholder="১"></div>
               <div class="field"><label for="adm-type">প্রশ্নের ধরন</label><select id="adm-type"><option value="">অটো শনাক্ত</option><option value="mcq">সব MCQ</option><option value="fill">সব শূন্যস্থান</option><option value="short">সব সংক্ষিপ্ত</option><option value="cq">সব সৃজনশীল</option></select></div>
@@ -754,6 +754,7 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
           <h2 style="font-size:17px">৩. যাচাই করে যোগ করুন</h2>
           <div class="sp">
             <button class="btn sm" id="adm-selnew">নতুনগুলো বাছুন</button>
+            <button class="btn sm" id="adm-selnear">প্রায় একই সহ বাছুন</button>
             <button class="btn sm" id="adm-selnone">সব বাদ দিন</button>
             <button class="btn sm danger" id="adm-clear">তালিকা মুছুন</button>
             <button class="btn pri" id="adm-save" disabled>ডেটাবেসে যোগ করুন (০টি)</button>
@@ -829,6 +830,6 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
 </div>
 <script src="config.js" onerror="window.__nocfg=1"></script>
 <div id="endmark" hidden></div>
-<script src="app.js?v=14" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
+<script src="app.js?v=15" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
 </body>
 </html>
