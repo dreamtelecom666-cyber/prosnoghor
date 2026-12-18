@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>প্রশ্নঘর — স্মার্ট প্রশ্নপত্র মেকার</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -270,6 +272,16 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
   .sheet { box-shadow: none; margin: 0; width: auto; min-height: 0; }
   .view:not(#view-paper) { display: none !important; }
 }
+
+/* v18 */
+.sheet.booklet { width:297mm; min-height:210mm; background-image:linear-gradient(to right,transparent calc(50% - .5px),#d5dae6 calc(50% - .5px),#d5dae6 calc(50% + .5px),transparent calc(50% + .5px)); }
+.sheet.booklet .cols2 { column-gap:18mm; }
+.pf-card { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--surface); margin-bottom:8px; }
+.pf-acts { display:flex; gap:6px; flex-wrap:wrap; }
+.sg-h { margin:12px 0 4px; color:#0f6b4f; font-size:15px; }
+.sg-li { padding:3px 0 3px 16px; position:relative; line-height:1.7; }
+.sg-li::before { content:'•'; position:absolute; left:3px; color:#0f6b4f; }
+.paper-export .btn { margin:2px 0; }
 </style>
 <style>
 /* গণিত, আরবি, ইংরেজি */
@@ -421,7 +433,9 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
       <button data-v="bank">প্রশ্নব্যাংক</button>
       <button data-v="paper">প্রশ্নপত্র <span class="badge" id="basket-n">০</span></button>
       <button data-v="ai">✦ AI সাজেস্ট</button>
+      <button data-v="sugg">📌 সাজেশন</button>
       <button data-v="add">প্রশ্ন যুক্ত করুন</button>
+      <button data-v="profile">👤 প্রোফাইল</button>
       <button data-v="admin" class="adm">অ্যাডমিন</button>
       <button data-v="paper" class="cta">প্রশ্ন বানান</button>
       <button id="authBtn" class="auth" type="button">👤 লগইন</button>
@@ -543,6 +557,7 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
           <div class="field"><label for="h-note">নির্দেশনা</label><textarea id="h-note" rows="2">(দ্রষ্টব্য: ডান পাশের সংখ্যা প্রশ্নের পূর্ণমান জ্ঞাপক। সকল প্রশ্নের উত্তর দিতে হবে।)</textarea></div></div></details>
           <details class="mgroup" id="mg-layout" open><summary>🧩 পেইজ লেআউট</summary><div class="mbody">
           <div class="grid2">
+            <div class="field" style="grid-column:1/-1"><label for="s-layout">পেইজ ধরন</label><select id="s-layout"><option value="normal">সাধারণ পেইজ</option><option value="booklet">📖 বুকলেট (A4 আড়াআড়ি, মাঝে ভাঁজ, ২ পেইজ পাশাপাশি)</option></select></div>
             <div class="field"><label for="s-orient">পেইজ দিক</label><select id="s-orient"><option value="portrait">Portrait (লম্বালম্বি)</option><option value="landscape">Landscape (আড়াআড়ি)</option></select></div>
             <div class="field"><label for="s-cols">কলাম</label><select id="s-cols"><option value="2">২ কলাম</option><option value="1">১ কলাম</option></select></div>
             <div class="field"><label for="s-size">ফন্ট সাইজ (pt)</label><input type="number" id="s-size" value="11" min="8" max="16" step="0.5"></div>
@@ -584,6 +599,9 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
       <div class="panel paper-export">
         <button class="btn pri" id="b-print">প্রিন্ট / PDF</button>
         <button class="btn" id="b-docx">Word (.docx) নামান</button>
+        <button class="btn" id="b-save" type="button">💾 সংরক্ষণ (প্রোফাইলে)</button>
+        <button class="btn danger" id="b-new" type="button">🧹 নতুন / খালি প্রশ্নপত্র</button>
+        <p class="hint" id="draft-st" role="status"></p>
         <p class="hint">Word ফাইলে গণিত সম্পাদনাযোগ্য Equation হিসেবে যায়।</p>
       </div>
     </aside>
@@ -672,6 +690,22 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
 </section>
 
 <!-- ============ অ্যাডমিন: PDF থেকে প্রশ্ন ============ -->
+<section class="view" id="view-sugg" hidden>
+  <div class="panel"><h2 style="font-size:19px;margin-bottom:4px">📌 পরীক্ষা সাজেশন</h2>
+    <p class="hint" style="margin-bottom:10px">শ্রেণি ও বিষয় বেছে নিন; অ্যাডমিনের প্রকাশ করা সাজেশন এখানে দেখাবে।</p>
+    <div class="grid2"><div class="field"><label for="sg-class">শ্রেণি</label><select id="sg-class"></select></div><div class="field"><label for="sg-subject">বিষয়</label><select id="sg-subject"></select></div></div>
+  </div>
+  <div id="sg-list" style="margin-top:12px;display:grid;gap:12px"></div>
+</section>
+
+<section class="view" id="view-profile" hidden>
+  <div class="panel"><h2 style="font-size:19px;margin-bottom:10px">👤 আমার প্রোফাইল</h2><div id="pf-acc"></div></div>
+  <div class="panel" style="margin-top:12px"><h3 style="margin-bottom:8px">📝 চলমান ড্রাফ্ট</h3><div id="pf-draft"></div></div>
+  <div class="panel" style="margin-top:12px"><h3 style="margin-bottom:8px">🕘 সংরক্ষিত প্রশ্নপত্র ও হিস্টোরি</h3>
+    <div class="grid2" style="margin-bottom:10px"><div class="field"><label for="pf-q">খুঁজুন</label><input type="text" id="pf-q" placeholder="নাম লিখে খুঁজুন"></div><div class="field"><label for="pf-kind">ধরন</label><select id="pf-kind"><option value="">সব</option><option value="saved">সংরক্ষিত</option><option value="export">প্রিন্ট/এক্সপোর্ট</option></select></div></div>
+    <div id="pf-list"></div></div>
+</section>
+
 <section class="view" id="view-admin" hidden>
   <div class="noprint">
     <div class="panel" id="adm-lock" style="max-width:440px;margin:24px auto">
@@ -797,6 +831,28 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
 }</pre>
         </details>
       </div>
+      <div class="panel" id="adm-sugg" style="margin-top:14px">
+        <div class="results-head" style="margin-bottom:8px"><h2 style="font-size:17px">৫. সাজেশন ডেটা এন্ট্রি</h2></div>
+        <p class="hint" style="margin-bottom:10px">শ্রেণি ও বিষয় অনুযায়ী সাজেশন লিখুন। প্রতি লাইনে একটি পয়েন্ট; লাইন <code># </code> দিয়ে শুরু করলে সেটি অধ্যায়ের শিরোনাম হবে। গণিত <code>$...$</code> দিয়ে লিখুন। রিলিজ না করা পর্যন্ত শুধু আপনি দেখবেন।</p>
+        <div class="grid2">
+          <div class="field"><label for="adm-sg-class">শ্রেণি</label><select id="adm-sg-class"></select></div>
+          <div class="field"><label for="adm-sg-subject">বিষয়</label><select id="adm-sg-subject"></select></div>
+          <div class="field"><label for="adm-sg-exam">পরীক্ষা (ঐচ্ছিক)</label><input type="text" id="adm-sg-exam" placeholder="যেমন: এসএসসি ২০২৭"></div>
+          <div class="field"><label for="adm-sg-title">শিরোনাম</label><input type="text" id="adm-sg-title" placeholder="যেমন: গণিত চূড়ান্ত সাজেশন"></div>
+        </div>
+        <div class="field"><label for="adm-sg-body">সাজেশন</label><textarea id="adm-sg-body" rows="8" placeholder="# অধ্যায় ১: বাস্তব সংখ্যা&#10;সৃজনশীল: ১, ৩, ৫ নং&#10;MCQ: ..."></textarea></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="btn" id="adm-sg-draft" type="button">💾 খসড়া সংরক্ষণ</button><button class="btn pri" id="adm-sg-rel" type="button">🚀 সংরক্ষণ ও রিলিজ</button><button class="btn" id="adm-sg-cancel" type="button" hidden>বাতিল</button></div>
+        <p class="hint" id="adm-sg-msg" role="status"></p>
+        <div id="adm-sg-list" style="margin-top:8px"></div>
+        <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Firestore Rules (সাজেশন ও প্রোফাইল হিস্টোরির জন্য)</summary><pre class="hint" style="white-space:pre-wrap;margin-top:6px">match /suggestions/{id} {
+  allow read: if resource.data.status == 'released'
+              || (request.auth != null &amp;&amp; request.auth.token.email in ['admin@example.com']);
+  allow write: if request.auth != null &amp;&amp; request.auth.token.email in ['admin@example.com'];
+}
+match /users/{uid}/papers/{pid} {
+  allow read, write: if request.auth != null &amp;&amp; request.auth.uid == uid;
+}</pre><p class="hint">'admin@example.com' এর জায়গায় নিজের অ্যাডমিন ইমেইল দিন (আগের qbank নিয়মের মতোই)।</p></details>
+      </div>
     </div>
   </div>
 </section>
@@ -829,8 +885,8 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
     <p class="hint" id="payMsg" style="margin-top:8px" role="status"></p>
   </form>
 </div>
-<script src="config.js" onerror="window.__nocfg=1"></script>
+<script defer src="config.js" onerror="window.__nocfg=1"></script>
 <div id="endmark" hidden></div>
-<script src="app.js?v=17" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
+<script defer src="app.js?v=18" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
 </body>
 </html>
