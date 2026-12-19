@@ -112,16 +112,21 @@
   const $ = id => document.getElementById(id);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   let running = false, stopFlag = false;
+  // app.js থেকে যেসব নাম লাগে (না থাকলে শুরুতেই পরিষ্কার বার্তা দেওয়া হবে)
+  const REQUIRED = ["normItem", "IC", "tris", "fpOf", "jaccard", "aiCall", "aiExtractList", "firebaseAI", "relApply",
+    "dbmPersistLocal", "itemsBump", "nextSeq", "DB_CLASSES_ALL", "CURRICULUM_DATA", "chaptersFor", "cloudLoad",
+    "escapeHtml", "toast", "renderAdminStats", "dbmRender", "AI_DEFAULT_MODEL", "CFG", "store"];
 
   host.insertAdjacentHTML("afterbegin", `
   <div class="panel" id="gen-panel">
     <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">🤖 অটো প্রশ্ন জেনারেটর (সব বিষয়, অধ্যায় ধরে MCQ + CQ)</div>
-    <p class="hint" style="margin-bottom:8px">"সব শ্রেণি" বেছে শুরু চাপলে নবম-দশম (বিজ্ঞান → ব্যবসায় শিক্ষা → মানবিক), তারপর ৮ম, ৭ম, ৬ষ্ঠ, ৫ম শ্রেণির সব বিষয় একে একে চলবে। অধ্যায়ের তালিকা AI নিজে তৈরি করে সংরক্ষণ করে রাখে। ট্যাব খোলা রাখুন। থামলে বা দৈনিক লিমিট শেষ হলে পরে আবার চালালে যেখানে থেমেছিল সেখান থেকে চলবে। AI কী ও মডেল "AI সাজেস্ট" পাতা থেকে নেওয়া হয়; কী না থাকলে লগইন করা Firebase AI।</p>
+    <p class="hint" style="margin-bottom:8px">শ্রেণি, বিষয় ও অধ্যায় লিখে শুরু চাপলে প্রশ্ন নিজে নিজে তৈরি হয়ে প্রতি ব্যাচ শেষে খসড়ায় জমা হতে থাকবে। "সব শ্রেণি" বেছে শুরু চাপলে নবম-দশম (বিজ্ঞান → ব্যবসায় শিক্ষা → মানবিক), তারপর ৮ম, ৭ম, ৬ষ্ঠ, ৫ম শ্রেণির সব বিষয় একে একে চলবে। অধ্যায়ের তালিকা AI নিজে তৈরি করে সংরক্ষণ করে রাখে। ট্যাব খোলা রাখুন। থামলে বা দৈনিক লিমিট শেষ হলে পরে আবার চালালে যেখানে থেমেছিল সেখান থেকে চলবে। AI কী ও মডেল "AI সাজেস্ট" পাতা থেকে নেওয়া হয়; কী না থাকলে লগইন করা Firebase AI।</p>
     <div class="grid2" style="margin-bottom:8px">
       <div class="field"><label for="gen-scope">কী তৈরি হবে</label><select id="gen-scope">
-        <option value="all">সব শ্রেণি, সব বিষয় (৯ম-১০ম, ৮ম, ৭ম, ৬ষ্ঠ, ৫ম)</option>
+        <option value="ch">শুধু নিচে লেখা অধ্যায় (শ্রেণি → বিষয় → অধ্যায়)</option>
+        <option value="one">নিচে বাছা বিষয়ের সব অধ্যায়</option>
         <option value="class">নিচে বাছা শ্রেণির সব বিষয়</option>
-        <option value="one">শুধু নিচে বাছা বিষয়</option></select></div>
+        <option value="all">সব শ্রেণি, সব বিষয় (৯ম-১০ম, ৮ম, ৭ম, ৬ষ্ঠ, ৫ম)</option></select></div>
       <div class="field"><label for="gen-class">শ্রেণি</label><select id="gen-class"></select></div>
       <div class="field"><label for="gen-subject">বিষয়</label><select id="gen-subject"></select></div>
       <div class="field"><label for="gen-nm">প্রতি অধ্যায়ে MCQ</label><input type="number" id="gen-nm" value="50" min="0" max="300"></div>
@@ -129,9 +134,11 @@
       <div class="field"><label for="gen-sim">সর্বোচ্চ মিল (%): এর বেশি মিললে প্রশ্ন বাদ</label><input type="number" id="gen-sim" value="50" min="10" max="95"></div>
       <div class="field"><label for="gen-delay">প্রতি কলের মাঝে বিরতি (সেকেন্ড)</label><input type="number" id="gen-delay" value="4" min="0" max="60"></div>
     </div>
-    <div class="field"><label for="gen-chs">অধ্যায়ের তালিকা (শুধু "এই বিষয়" মোডে; প্রতি লাইনে একটি)। বইয়ের সূচিপত্রের সাথে মিলিয়ে নিন</label>
+    <div class="field"><label for="gen-ch">অধ্যায় (লিখুন বা তালিকা থেকে বাছুন; নাম বা শুধু নম্বর, যেমন: গতি বা ২। একাধিক হলে কমা দিয়ে)</label>
+      <input type="text" id="gen-ch" list="gen-ch-list" placeholder="যেমন: গতি"><datalist id="gen-ch-list"></datalist></div>
+    <div class="field" style="margin-top:8px"><label for="gen-chs">অধ্যায়ের তালিকা ("সব অধ্যায়" মোডে এটাই ব্যবহার হবে; প্রতি লাইনে একটি)। বইয়ের সূচিপত্রের সাথে মিলিয়ে নিন</label>
       <textarea id="gen-chs" rows="7" placeholder="ভৌত রাশি ও পরিমাপ&#10;গতি&#10;বল"></textarea></div>
-    <label style="display:block;margin:8px 0"><input type="checkbox" id="gen-rel" checked> প্রতিটি অধ্যায় শেষ হলেই রিলিজ করুন (ব্যবহারকারীরা দেখতে পাবে)। বন্ধ থাকলে খসড়ায় জমা হবে (ব্রাউজারে জায়গা সীমিত, তাই সব বিষয়ের জন্য রিলিজ চালু রাখুন)</label>
+    <label style="display:block;margin:8px 0"><input type="checkbox" id="gen-rel"> সরাসরি রিলিজ করুন (ব্যবহারকারীরা দেখতে পাবে)। বন্ধ থাকলে প্রতিটি ব্যাচ তৈরি হওয়ামাত্র খসড়ায় জমা হয় (শুধু আপনি দেখেন)। ডেটাবেস ম্যানেজার থেকে দেখে পরে রিলিজ করুন</label>
     <label style="display:block;margin:8px 0"><input type="checkbox" id="gen-ans"> CQ-এর উত্তরসংকেতও তৈরি করুন (সময় ও খরচ বাড়ে)</label>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="gen-go" type="button">▶ শুরু করুন</button><button class="btn" id="gen-stop" type="button" disabled>■ থামান</button></div>
     <div id="gen-log" class="hint" style="white-space:pre-wrap;max-height:280px;overflow:auto;margin-top:8px;font-family:monospace;font-size:12px"></div>
@@ -171,10 +178,33 @@
       else { try { list = chaptersFor(cls, sub).slice(); } catch (e) { /* ignore */ } }
     }
     $("gen-chs").value = list.join("\n");
+    $("gen-ch-list").innerHTML = list.map(c => `<option value="${escapeHtml(c)}">`).join("");
   }
   $("gen-class").addEventListener("change", fillSubjects);
   $("gen-subject").addEventListener("change", fillChapters);
   fillClasses();
+
+
+  // ব্যবহারকারীর লেখা অধ্যায় (নাম বা নম্বর) → তালিকার পূর্ণ নাম ("অধ্যায় ২: গতি")
+  const stripCh = t => String(t).replace(/^\s*অধ্যায়\s*[0-9০-৯]+\s*[:：.\-–—]?\s*/, "").trim();
+  const toInt = t => parseInt(String(t).replace(/[০-৯]/g, d => BN_DIG.indexOf(d)), 10);
+  function knownChapters(cls, sub) {
+    let list = cacheGet(CH_KEY, cls + "|" + sub);
+    if (Array.isArray(list) && list.length) return list;
+    list = [];
+    if (/SSC/.test(cls) && DEFAULT_CH[sub]) list = fmtCh(DEFAULT_CH[sub]);
+    else { try { list = chaptersFor(cls, sub).slice(); } catch (e) { /* ignore */ } }
+    return list;
+  }
+  function resolveChapters(cls, sub, typed) {
+    const list = knownChapters(cls, sub);
+    return String(typed || "").split(/[,\n،]/).map(x => x.trim()).filter(Boolean).map(x => {
+      if (/^[0-9০-৯]+$/.test(x) && list[toInt(x) - 1]) return list[toInt(x) - 1];
+      const t = stripCh(x);
+      return list.find(c => c === x) || list.find(c => stripCh(c) === t) ||
+        (t.length > 1 && list.find(c => stripCh(c).includes(t))) || x;
+    });
+  }
 
   // ---------------------------------------------------------- AI কল
   const isFatal = e => !!(e && (e.quota || /কী নেই|লগইন করুন|API key|unauthor|invalid x-api-key|permission/i.test(String(e.message || e))));
@@ -247,6 +277,29 @@
   }
 
   // ---------------------------------------------------------- একটি বিষয়ের কাজ
+  // একটি ব্যাচ খসড়ায় (বা ক্লাউডে) সঙ্গে সঙ্গে জমা করে। সফল হলে true
+  async function flush(items, cfg) {
+    if (!items.length) return true;
+    try {
+      if (cfg.release) {
+        items.forEach(x => { x.rel = true; });
+        await relApply([], items, (n, t) => log(`   ☁ ক্লাউডে লেখা: ${bn(n)}/${bn(t)}`));
+      } else {
+        dbmPersistLocal([], items);
+      }
+      try { renderAdminStats(); dbmRender(); } catch (e) { /* ignore */ }
+      return true;
+    } catch (e) {
+      const m = e && e.code === "permission-denied" ? "Firestore Rules-এ অ্যাডমিনের লেখার অনুমতি দিন"
+        : (/quota/i.test(String(e && (e.name || e.message))) ? "ব্রাউজারের জায়গা ভরে গেছে। ডেটাবেস ম্যানেজার থেকে খসড়া রিলিজ করে বা মুছে জায়গা করুন" : (e && e.message || e));
+      log("   ! জমা ব্যর্থ: " + m);
+      if (cfg.release) {
+        try { items.forEach(x => { x.rel = false; }); dbmPersistLocal([], items); log("   ↳ প্রশ্নগুলো খসড়ায় রাখা হয়েছে"); } catch (e2) { /* ignore */ }
+      }
+      return false;
+    }
+  }
+
   async function doSubject(cls, sub, chapters, cfg) {
     if (CFG.firebase) { try { await cloudLoad(cls, sub); } catch (e) { log("ক্লাউড থেকে বর্তমান প্রশ্ন আনা যায়নি: " + (e.message || e)); } }
     itemsBump();
@@ -256,7 +309,7 @@
       if (stopFlag) return;
       const o = { cls, sub, ch, withAns: cfg.withAns };
       const have = t => (IC().csDb.get(cls + "||" + sub) || []).filter(x => x.chapter === ch && x.type === t);
-      const fresh = [];
+      let saved = 0;
       let topics = null;
       log(`\n▶ ${sub} | ${ch}`);
 
@@ -265,7 +318,7 @@
         const per = kind === "mcq" ? MCQ_PER_CALL : CQ_PER_CALL;
         const texts = have(kind).map(x => x.question);
         let got = have(kind).length, fails = 0, batchNo = 0, rej = 0;
-        if (got >= target) continue;
+        if (got >= target) { log(`   ${kind.toUpperCase()}: আগেই ${bn(got)}টি আছে, এড়িয়ে যাওয়া হলো`); continue; }
 
         if (topics === null) {
           try { topics = await getTopics(o); }
@@ -284,49 +337,37 @@
             if (isFatal(e)) { stopFlag = true; break; }
             fails++; continue;
           }
-          let added = 0;
+          const batch = [];
           items.forEach(r => {
+            if (got + batch.length >= target) return;
             const it = kind === "mcq" ? mkMcq(r, o) : mkCq(r, o);
             if (!it) return;
             if (tooSimilar(pool, it, cfg.thr)) { rej++; return; }
             it.src = "db"; it.seq = nextSeq();
             pool.push({ type: it.type, tri: triOf(it) });
-            fresh.push(it); texts.push(it.question); added++; got++;
+            batch.push(it); texts.push(it.question);
           });
-          fails = added ? 0 : fails + 1;
-          log(`   ${kind.toUpperCase()}: ${bn(got)}/${bn(target)}`);
+          if (batch.length) {
+            if (!(await flush(batch, cfg))) { stopFlag = true; break; }   // প্রতি ব্যাচ শেষেই জমা
+            got += batch.length; saved += batch.length;
+          }
+          fails = batch.length ? 0 : fails + 1;
+          log(`   ${kind.toUpperCase()}: ${bn(got)}/${bn(target)} ${cfg.release ? "(রিলিজ হয়েছে)" : "(খসড়ায় জমা)"}`);
           if (cfg.delay) await sleep(cfg.delay);
         }
         if (rej) log(`   (${bn(rej)}টি ${bn(Math.round(cfg.thr * 100))}%-এর বেশি মিলে যাওয়ায় বাদ দেওয়া হয়েছে)`);
         if (stopFlag) break;
       }
 
-      if (fresh.length) {
-        try {
-          if (cfg.release) {
-            fresh.forEach(x => { x.rel = true; });
-            await relApply([], fresh, (n, t) => log(`   ☁ ক্লাউডে লেখা: ${bn(n)}/${bn(t)}`));
-            log(`   ✔ ${bn(fresh.length)}টি প্রশ্ন রিলিজ হয়েছে`);
-          } else {
-            dbmPersistLocal([], fresh);
-            log(`   ✔ ${bn(fresh.length)}টি প্রশ্ন খসড়ায় জমা হয়েছে`);
-          }
-        } catch (e) {
-          log(`   ! জমা ব্যর্থ: ${e.code === "permission-denied" ? "Firestore Rules-এ অ্যাডমিনের লেখার অনুমতি দিন" : (e.message || e)}`);
-          try { fresh.forEach(x => { x.rel = false; }); dbmPersistLocal([], fresh); log("   ↳ প্রশ্নগুলো খসড়ায় রাখা হয়েছে"); } catch (e2) { /* ignore */ }
-          stopFlag = true;
-        }
-        try { renderAdminStats(); dbmRender(); } catch (e) { /* ignore */ }
-      } else if (!stopFlag) {
-        log("   নতুন প্রশ্ন যোগ হয়নি (আগেই পূর্ণ বা সব ব্যর্থ)।");
-      }
+      if (saved) log(`   ✔ এই অধ্যায়ে নতুন ${bn(saved)}টি প্রশ্ন ${cfg.release ? "রিলিজ হয়েছে" : "খসড়ায় জমা হয়েছে"}`);
+      else if (!stopFlag) log("   নতুন প্রশ্ন যোগ হয়নি (আগেই পূর্ণ বা সব ব্যর্থ)।");
     }
   }
 
   // ---------------------------------------------------------- কাতার ও মূল চালক
   function buildQueue(scope) {
     const cls = $("gen-class").value, sub = $("gen-subject").value;
-    if (scope === "one") return [[cls, sub]];
+    if (scope === "one" || scope === "ch") return [[cls, sub]];
     const classes = scope === "class" ? [cls] : CLASS_ORDER.filter(c => CURRICULUM_DATA[c]);
     const q = [];
     classes.forEach(c => {
@@ -344,6 +385,8 @@
     if (running) return;
     if (!isAdmin) { toast("অ্যাডমিন হিসেবে ঢুকুন"); return; }
     const scope = $("gen-scope").value;
+    const missing = REQUIRED.filter(n => { try { return typeof (0, eval)(n) === "undefined"; } catch (e) { return e instanceof ReferenceError; } });
+    if (missing.length) { log("! app.js-এ এই ফাংশন/ভেরিয়েবল পাওয়া যায়নি: " + missing.join(", ") + "\n  app.js ও autogen.js একই সংস্করণের কিনা দেখুন।"); return; }
     const cfg = {
       nM: Math.max(0, parseInt($("gen-nm").value, 10) || 0),
       nC: Math.max(0, parseInt($("gen-nc").value, 10) || 0),
@@ -365,7 +408,11 @@
         const [cls, sub] = queue[qi];
         log(`\n######## ${bn(qi + 1)}/${bn(queue.length)} ${cls} | ${sub} ########`);
         let chapters;
-        if (scope === "one") {
+        if (scope === "ch") {
+          chapters = resolveChapters(cls, sub, $("gen-ch").value);
+          if (!chapters.length) { log("   ! অধ্যায় লিখুন (বা তালিকা থেকে বাছুন)।"); stopFlag = true; break; }
+          log("   অধ্যায়: " + chapters.join(" | "));
+        } else if (scope === "one") {
           chapters = fmtCh($("gen-chs").value.split("\n").map(s => s.trim()).filter(Boolean));
           if (chapters.length) cacheSet(CH_KEY, cls + "|" + sub, chapters);
         } else {
