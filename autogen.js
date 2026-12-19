@@ -107,8 +107,12 @@
 
   // ---------------------------------------------------------- UI (শুধু ব্রাউজারে)
   if (typeof document === "undefined") return;
-  const host = document.querySelector("#adm-panel .addwrap > div");
-  if (!host) return;
+  const host = document.querySelector("#adm-panel .addwrap > div") || document.querySelector("#adm-panel .addwrap") || document.getElementById("adm-panel");
+  if (!host) {
+    try { window.__errs && window.__errs.push("autogen.js: অ্যাডমিন প্যানেল (#adm-panel) পাওয়া যায়নি, index.html সঠিক সংস্করণের কিনা দেখুন"); window.__showErr && window.__showErr(); } catch (e) { /* ignore */ }
+    return;
+  }
+  if (document.getElementById("gen-panel")) return;
   const $ = id => document.getElementById(id);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   let running = false, stopFlag = false;
@@ -119,7 +123,7 @@
 
   host.insertAdjacentHTML("afterbegin", `
   <div class="panel" id="gen-panel">
-    <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">🤖 অটো প্রশ্ন জেনারেটর (সব বিষয়, অধ্যায় ধরে MCQ + CQ)</div>
+    <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">🤖 অটো প্রশ্ন জেনারেটর (সংস্করণ ৩) — অধ্যায় ধরে MCQ + CQ</div>
     <p class="hint" style="margin-bottom:8px">শ্রেণি, বিষয় ও অধ্যায় লিখে শুরু চাপলে প্রশ্ন নিজে নিজে তৈরি হয়ে প্রতি ব্যাচ শেষে খসড়ায় জমা হতে থাকবে। "সব শ্রেণি" বেছে শুরু চাপলে নবম-দশম (বিজ্ঞান → ব্যবসায় শিক্ষা → মানবিক), তারপর ৮ম, ৭ম, ৬ষ্ঠ, ৫ম শ্রেণির সব বিষয় একে একে চলবে। অধ্যায়ের তালিকা AI নিজে তৈরি করে সংরক্ষণ করে রাখে। ট্যাব খোলা রাখুন। থামলে বা দৈনিক লিমিট শেষ হলে পরে আবার চালালে যেখানে থেমেছিল সেখান থেকে চলবে। AI কী ও মডেল "AI সাজেস্ট" পাতা থেকে নেওয়া হয়; কী না থাকলে লগইন করা Firebase AI।</p>
     <div class="grid2" style="margin-bottom:8px">
       <div class="field"><label for="gen-scope">কী তৈরি হবে</label><select id="gen-scope">
