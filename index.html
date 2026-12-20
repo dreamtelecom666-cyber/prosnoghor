@@ -1261,7 +1261,8 @@ try {
             got += batch.length; saved += batch.length;
           }
           fails = batch.length ? 0 : fails + 1;
-          log(`   ${kind.toUpperCase()}: ${bn(got)}/${bn(target)} ${cfg.release ? "(রিলিজ হয়েছে)" : "(খসড়ায় জমা)"}`);
+          log(batch.length ? `   ${kind.toUpperCase()}: ${bn(got)}/${bn(target)} (+${bn(batch.length)}) ${cfg.release ? "রিলিজ হয়েছে" : "খসড়ায় জমা হয়েছে"}`
+            : `   ${kind.toUpperCase()}: এই ব্যাচে নতুন প্রশ্ন মেলেনি (${bn(items.length)}টি এসেছিল, সব বাদ)`);
           if (cfg.delay) await sleep(cfg.delay);
         }
         if (rej) log(`   (${bn(rej)}টি ${bn(Math.round(cfg.thr * 100))}%-এর বেশি মিলে যাওয়ায় বাদ দেওয়া হয়েছে)`);
