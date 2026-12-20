@@ -910,7 +910,7 @@ match /users/{uid}/papers/{pid} {
 </div>
 <script defer src="config.js" onerror="window.__nocfg=1"></script>
 <div id="endmark" hidden></div>
-<script defer src="app.js?v=18" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
+<script defer src="app.js?v=19" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
 <script>
 /* autogen: index.html-এর ভেতরেই বসানো; app.js চলার পরে চালু হয় */
 document.addEventListener("DOMContentLoaded", function () {
@@ -950,7 +950,7 @@ try {
   const SSC_FIRST = ["পদার্থবিজ্ঞান (Physics)", "রসায়ন (Chemistry)", "জীববিজ্ঞান (Biology)", "উচ্চতর গণিত (Higher Math)",
     "হিসাববিজ্ঞান (Accounting)", "ফিন্যান্স ও ব্যাংকিং", "ব্যবসায় উদ্যোগ",
     "বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা", "ভূগোল ও পরিবেশ", "পৌরনীতি ও নাগরিকতা", "অর্থনীতি (Economics)"];
-  const MCQ_PER_CALL = 20, CQ_PER_CALL = 8;
+  const MCQ_PER_CALL = 30, CQ_PER_CALL = 10;
   const CH_KEY = "qb_gen_chapters_v1", TP_KEY = "qb_gen_topics_v1";
 
   // ---------------------------------------------------------- প্রম্পট
@@ -1064,7 +1064,7 @@ try {
       <div class="field"><label for="gen-nm">প্রতি অধ্যায়ে MCQ</label><input type="number" id="gen-nm" value="50" min="0" max="300"></div>
       <div class="field"><label for="gen-nc">প্রতি অধ্যায়ে CQ</label><input type="number" id="gen-nc" value="50" min="0" max="300"></div>
       <div class="field"><label for="gen-sim">সর্বোচ্চ মিল (%): এর বেশি মিললে প্রশ্ন বাদ</label><input type="number" id="gen-sim" value="50" min="10" max="95"></div>
-      <div class="field"><label for="gen-delay">প্রতি কলের মাঝে বিরতি (সেকেন্ড)</label><input type="number" id="gen-delay" value="4" min="0" max="60"></div>
+      <div class="field"><label for="gen-delay">প্রতি কলের মাঝে বিরতি (সেকেন্ড)</label><input type="number" id="gen-delay" value="1" min="0" max="60"></div>
     </div>
     <div class="field"><label for="gen-ch">অধ্যায় (লিখুন বা তালিকা থেকে বাছুন; নাম বা শুধু নম্বর, যেমন: গতি বা ২। একাধিক হলে কমা দিয়ে)</label>
       <input type="text" id="gen-ch" list="gen-ch-list" placeholder="যেমন: গতি"><datalist id="gen-ch-list"></datalist></div>
@@ -1245,17 +1245,18 @@ try {
       let topics = null;
       log(`\n▶ ${sub} | ${ch}`);
 
-      for (const kind of ["mcq", "cq"]) {
+      if (topics === null && (have("mcq").length < cfg.nM || have("cq").length < cfg.nC)) {
+        try { topics = await getTopics(o); }
+        catch (e) { if (isFatal(e)) { log("   ! " + (e.message || e)); stopFlag = true; return; } topics = []; }
+      }
+      if (topics === null) topics = [];
+
+      const runKind = async kind => {
         const target = kind === "mcq" ? cfg.nM : cfg.nC;
         const per = kind === "mcq" ? MCQ_PER_CALL : CQ_PER_CALL;
         const texts = have(kind).map(x => x.question);
         let got = have(kind).length, fails = 0, batchNo = 0, rej = 0;
-        if (got >= target) { log(`   ${kind.toUpperCase()}: আগেই ${bn(got)}টি আছে, এড়িয়ে যাওয়া হলো`); continue; }
-
-        if (topics === null) {
-          try { topics = await getTopics(o); }
-          catch (e) { if (isFatal(e)) { log("   ! " + (e.message || e)); stopFlag = true; break; } topics = []; }
-        }
+        if (got >= target) { log(`   ${kind.toUpperCase()}: আগেই ${bn(got)}টি আছে, এড়িয়ে যাওয়া হলো`); return; }
 
         while (got < target && !stopFlag && fails < 6) {
           const n = Math.min(per, target - got);
@@ -1289,8 +1290,8 @@ try {
           if (cfg.delay) await sleep(cfg.delay);
         }
         if (rej) log(`   (${bn(rej)}টি ${bn(Math.round(cfg.thr * 100))}%-এর বেশি মিলে যাওয়ায় বাদ দেওয়া হয়েছে)`);
-        if (stopFlag) break;
-      }
+      };
+      await Promise.all(["mcq", "cq"].map(runKind));   // MCQ ও CQ একসাথে চলে, সময় প্রায় অর্ধেক
 
       if (saved) log(`   ✔ এই অধ্যায়ে নতুন ${bn(saved)}টি প্রশ্ন ${cfg.release ? "রিলিজ হয়েছে" : "খসড়ায় জমা হয়েছে"}`);
       else if (!stopFlag) log("   নতুন প্রশ্ন যোগ হয়নি (আগেই পূর্ণ বা সব ব্যর্থ)।");
