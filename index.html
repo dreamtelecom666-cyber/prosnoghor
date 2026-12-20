@@ -734,7 +734,8 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
           setTimeout(function(){e.style.outline=""},1800)}
       </script>
       <div id="adm-menu" role="navigation" aria-label="অ্যাডমিন মেনু">
-        <button class="main" type="button" onclick="admGo('gen-panel')">✦ AI সাজেস্ট (অটো প্রশ্ন তৈরি)</button>
+        <button class="main" type="button" onclick="admGo('adm-ai-host')">✦ AI সাজেস্ট</button>
+        <button type="button" onclick="admGo('gen-panel')">🤖 অটো জেনারেটর (একসাথে অনেক)</button>
         <button type="button" onclick="admGo('adm-ai-panel')">🔑 AI Key</button>
         <button type="button" onclick="admGo('adm-pdf-panel')">📄 PDF ইমপোর্ট</button>
         <button type="button" onclick="admGo('adm-verify-panel')">✅ যাচাই</button>
@@ -742,6 +743,7 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
         <button type="button" onclick="admGo('adm-sugg')">📌 সাজেশন এন্ট্রি</button>
         <button type="button" onclick="admGo('adm-pay-panel')">💳 পেমেন্ট</button>
       </div>
+      <div id="adm-ai-host" style="margin:0 0 14px"></div>
       <button id="adm-fab" type="button" onclick="window.scrollTo({top:document.getElementById('adm-panel').offsetTop-150,behavior:'smooth'})">☰ মেনু</button>
       <div class="addwrap">
         <div style="display:flex;flex-direction:column;gap:14px">
@@ -1035,7 +1037,8 @@ try {
 
   // ---------------------------------------------------------- UI (শুধু ব্রাউজারে)
   if (typeof document === "undefined") return;
-  const host = document.querySelector("#adm-panel .addwrap > div") || document.querySelector("#adm-panel .addwrap") || document.getElementById("adm-panel");
+  const ownWrap = Array.from(document.querySelectorAll("#adm-panel .addwrap")).find(x => !x.closest("#adm-ai-host"));
+  const host = (ownWrap && (ownWrap.querySelector(":scope > div") || ownWrap)) || document.getElementById("adm-panel");
   if (!host) {
     try { window.__errs && window.__errs.push("autogen.js: অ্যাডমিন প্যানেল (#adm-panel) পাওয়া যায়নি, index.html সঠিক সংস্করণের কিনা দেখুন"); window.__showErr && window.__showErr(); } catch (e) { /* ignore */ }
     return;
@@ -1371,6 +1374,73 @@ try {
 
   $("gen-go").addEventListener("click", run);
   $("gen-stop").addEventListener("click", () => { stopFlag = true; log("থামানো হচ্ছে (বর্তমান কল শেষ হলে)..."); });
+  // ---------------------------------------------------------- AI সাজেস্ট: অ্যাডমিন পাতায় হুবহু হোমের মতো
+  (function mountAiSuggest() {
+    const aiView = document.getElementById("view-ai");
+    const aiHost = document.getElementById("adm-ai-host");
+    if (!aiView || !aiHost) return;
+    const wrap = Array.from(aiView.children).find(c => c.classList.contains("addwrap"));
+    if (!wrap) return;
+
+    // অ্যাডমিনের জন্য বাড়তি বাটন: ফলাফল সরাসরি ডেটাবেসের খসড়ায়
+    const takeAll = document.getElementById("ai-takeall");
+    let todb = document.getElementById("ai-todb");
+    if (takeAll && !todb) {
+      todb = document.createElement("button");
+      todb.className = "btn pri"; todb.id = "ai-todb"; todb.type = "button";
+      todb.hidden = true; todb.disabled = true;
+      todb.textContent = "⬇ সবগুলো ডেটাবেসের খসড়ায় রাখুন";
+      takeAll.parentNode.insertBefore(todb, takeAll);
+      todb.addEventListener("click", saveAiToDraft);
+    }
+
+    async function saveAiToDraft() {
+      const list = aiRes.slice();
+      if (!list.length) return;
+      todb.disabled = true;
+      const st = document.getElementById("ai-status");
+      let added = 0, dup = 0;
+      try {
+        const groups = new Map();
+        list.forEach(it => { const k = it.className + "||" + it.subject; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); });
+        for (const [k, arr] of groups) {
+          const [cls, sub] = k.split("||");
+          if (CFG.firebase) { try { await cloudLoad(cls, sub); } catch (e) { /* ignore */ } }
+          itemsBump();
+          const pool = makePool(cls, sub), fresh = [];
+          arr.forEach(it => {
+            const c = normItem(Object.assign({}, it, { id: "", rel: false }));
+            if (!c) return;
+            if (tooSimilar(pool, c, 0.5)) { dup++; return; }
+            c.src = "db"; c.seq = nextSeq();
+            pool.push({ type: c.type, tri: triOf(c) }); fresh.push(c);
+          });
+          if (fresh.length && await flush(fresh, { release: false })) added += fresh.length;
+        }
+        const msg = `${bn(added)}টি প্রশ্ন ডেটাবেসের খসড়ায় রাখা হয়েছে` + (dup ? ` (${bn(dup)}টি আগের প্রশ্নের সাথে মিলে যাওয়ায় বাদ)` : "");
+        if (st) st.textContent = msg;
+        toast(msg);
+      } catch (e) { if (st) st.textContent = "ব্যর্থ: " + (e.message || e); }
+      todb.disabled = !aiRes.length;
+    }
+
+    function inAdminView() { const v = document.getElementById("view-admin"); return !!v && !v.hidden; }
+    function sync() {
+      const adm = inAdminView();
+      if (adm && wrap.parentNode !== aiHost) { aiHost.appendChild(wrap); try { aiRenderForm(); aiRenderResults(); } catch (e) { /* ignore */ } }
+      else if (!adm && wrap.parentNode !== aiView) aiView.appendChild(wrap);
+      if (todb) { todb.hidden = !adm; todb.disabled = !aiRes.length; }
+    }
+    if (typeof show === "function") {
+      const _s = show;
+      show = function () { const r = _s.apply(this, arguments); try { sync(); } catch (e) { /* ignore */ } return r; };
+    }
+    if (typeof aiRenderResults === "function") {
+      const _r = aiRenderResults;
+      aiRenderResults = function () { const r = _r.apply(this, arguments); try { if (todb) todb.disabled = !aiRes.length; } catch (e) { /* ignore */ } return r; };
+    }
+    sync();
+  })();
 })();
 
 } catch (e) { try { window.__errs.push("autogen: " + (e && e.message || e)); window.__showErr(); } catch (e2) {} }
