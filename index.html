@@ -720,9 +720,32 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
 
     <div id="adm-panel" hidden>
       <div class="results-head"><h2>অ্যাডমিন • PDF থেকে প্রশ্ন ইমপোর্ট</h2><div class="sp"><a class="btn" href="#dbm" onclick="document.getElementById('dbm').scrollIntoView({behavior:'smooth'});return false">↓ ডেটাবেস ম্যানেজার</a><button class="btn" id="adm-logout">বের হোন</button></div></div>
+            <style>
+        #adm-menu{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+        #adm-menu button{border:1px solid var(--line,#d0d7de);background:var(--surface,#fff);color:var(--ink,#111);border-radius:999px;padding:8px 12px;font:600 13px/1.2 inherit;cursor:pointer}
+        #adm-menu button.main{background:#0f7b4f;border-color:#0f7b4f;color:#fff}
+        #adm-panel .panel{scroll-margin-top:175px}
+        #adm-fab{position:fixed;right:12px;bottom:76px;z-index:60;border:0;border-radius:999px;background:#14213d;color:#fff;padding:10px 14px;font:700 13px/1 inherit;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
+      </style>
+      <script>
+        function admGo(id){var e=document.getElementById(id);if(!e){return}
+          e.scrollIntoView({behavior:"smooth",block:"start"});
+          e.style.outline="3px solid #f4b400";e.style.outlineOffset="2px";
+          setTimeout(function(){e.style.outline=""},1800)}
+      </script>
+      <div id="adm-menu" role="navigation" aria-label="অ্যাডমিন মেনু">
+        <button class="main" type="button" onclick="admGo('gen-panel')">✦ AI সাজেস্ট (অটো প্রশ্ন তৈরি)</button>
+        <button type="button" onclick="admGo('adm-ai-panel')">🔑 AI Key</button>
+        <button type="button" onclick="admGo('adm-pdf-panel')">📄 PDF ইমপোর্ট</button>
+        <button type="button" onclick="admGo('adm-verify-panel')">✅ যাচাই</button>
+        <button type="button" onclick="admGo('dbm')">🗄 ডেটাবেস ম্যানেজার</button>
+        <button type="button" onclick="admGo('adm-sugg')">📌 সাজেশন এন্ট্রি</button>
+        <button type="button" onclick="admGo('adm-pay-panel')">💳 পেমেন্ট</button>
+      </div>
+      <button id="adm-fab" type="button" onclick="window.scrollTo({top:document.getElementById('adm-panel').offsetTop-150,behavior:'smooth'})">☰ মেনু</button>
       <div class="addwrap">
         <div style="display:flex;flex-direction:column;gap:14px">
-          <div class="panel">
+          <div class="panel" id="adm-pdf-panel">
             <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">১. কোন শ্রেণি, বিষয় ও পরীক্ষার প্রশ্ন</div>
             <div class="grid2" style="margin-bottom:8px">
               <div class="field"><label for="adm-class">শ্রেণি</label><select id="adm-class"></select></div>
@@ -769,7 +792,7 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
             <p class="hint" id="adm-pmsg" style="margin-top:6px" role="status"></p>
             <div id="adm-plist" style="margin-top:8px"></div>
           </div>
-          <div class="panel">
+          <div class="panel" id="adm-ai-panel">
         <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">AI সংযোগ (শুধু অ্যাডমিনের নিজের API Key)</div>
         <div class="grid2" style="margin-bottom:10px">
           <div class="field"><label for="ai-provider">AI সেবা</label><select id="ai-provider"><option value="gemini">Google Gemini (ফ্রি Key পাওয়া যায়)</option><option value="claude">Anthropic Claude</option><option value="openai">OpenAI</option></select></div>
@@ -784,7 +807,7 @@ body.locked .sheet::after { content: 'নমুনা'; position: absolute; inse
         </div>
       </div>
 
-      <div class="panel" style="margin-top:14px">
+      <div class="panel" id="adm-verify-panel" style="margin-top:14px">
         <div class="results-head" style="margin-bottom:8px">
           <h2 style="font-size:17px">৩. যাচাই করে যোগ করুন</h2>
           <div class="sp">
