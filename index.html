@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>প্রশ্নঘর — স্মার্ট প্রশ্নপত্র মেকার</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet"></noscript>
+<style id="print-page">@page { size: A4 portrait; margin: 0; }</style>
+<style>
+:root {
+  --bg: #f4f6fa; --surface: #ffffff; --ink: #14213d; --muted: #5b6784; --line: #dfe4ee;
+  --accent: #2347d6; --accent-ink: #ffffff; --accent-soft: #e8edfd;
+  --mark: #b45309; --mark-soft: #fdf1dc; --ok: #0f7b4f; --ok-soft: #dff5ea; --danger: #b42318;
+  --f-display: 'Anek Bangla','Hind Siliguri',sans-serif; --f-body: 'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { background: var(--accent-soft); padding: 0 4px; border-radius: 4px; font-size: 0.88em; }
+
+/* ---------- ওপরের বার ---------- */
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--ink); color: #fff; }
+.topbar-in { max-width: 1280px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.brand { font-family: var(--f-display); font-weight: 800; font-size: 22px; letter-spacing: 0.01em; display: flex; align-items: baseline; gap: 8px; }
+.brand small { font-family: var(--f-body); font-weight: 500; font-size: 12px; opacity: .72; }
+.nav { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+.nav button { background: transparent; border: 0; color: #cfd6ea; padding: 8px 14px; border-radius: 8px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+.nav button:hover { background: rgba(255,255,255,.1); color: #fff; }
+.nav button.on { background: #fff; color: var(--ink); }
+.badge { background: var(--mark); color: #fff; border-radius: 99px; font-size: 12px; padding: 0 7px; min-width: 22px; text-align: center; font-weight: 700; }
+.nav button.on .badge { background: var(--accent); }
+
+main { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
+.view[hidden] { display: none; }
+
+/* ---------- পরিচিতি ---------- */
+.intro { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: end; padding: 8px 0 22px; }
+.intro h1 { font-family: var(--f-display); font-size: clamp(26px, 4vw, 40px); line-height: 1.2; margin: 0 0 8px; text-wrap: balance; font-weight: 800; }
+.intro p { margin: 0; color: var(--muted); max-width: 56ch; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--muted); }
+.step b { display: block; color: var(--ink); font-size: 14px; margin-bottom: 2px; }
+
+/* ---------- ব্যাংক ---------- */
+.bank { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 22px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.filters { position: sticky; top: 74px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 92px); overflow: auto; }
+.field label, .lbl { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; letter-spacing: .02em; }
+.field select, .field input[type=text], .field input[type=search], .field input[type=number], .field textarea {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; }
+.field textarea { resize: vertical; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 4px 11px; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+.chip:hover { border-color: var(--accent); }
+.chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip .n { font-size: 11px; opacity: .75; }
+.chapters { display: flex; flex-direction: column; gap: 2px; max-height: 280px; overflow: auto; margin: 0 -6px; }
+.chapters label { display: flex; align-items: flex-start; gap: 8px; padding: 6px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+.chapters label:hover { background: var(--accent-soft); }
+.chapters input { margin-top: 5px; }
+.chapters .cnt { margin-left: auto; font-size: 12px; color: var(--muted); flex-shrink: 0; padding-top: 2px; }
+
+.results-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.results-head h2 { font-family: var(--f-display); font-size: 20px; margin: 0; }
+.results-head .sp { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 7px 13px; border-radius: 8px; font-weight: 600; font-size: 14px; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.pri { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.pri:hover { filter: brightness(1.1); color: var(--accent-ink); }
+.btn.sm { padding: 4px 10px; font-size: 13px; }
+.btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+.auto { background: var(--accent-soft); border: 1px solid #c9d4fa; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+.auto .field { width: 74px; }
+.auto .field.w { width: auto; }
+
+.qlist { display: flex; flex-direction: column; gap: 10px; }
+.qcard { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px 14px; }
+.qcard.in { border-color: var(--ok); background: color-mix(in srgb, var(--ok-soft) 45%, var(--surface)); }
+.meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; font-size: 12px; }
+.tag { padding: 1px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.tag.ch { background: #eef1f6; color: var(--muted); font-weight: 500; }
+.tag.mk { background: var(--mark-soft); color: var(--mark); font-weight: 700; }
+.tag.my { background: var(--ok-soft); color: var(--ok); }
+.sug { margin: 0 0 16px; }
+.sug .sug-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.sug .qcard { grid-template-columns: 1fr; }
+.sug .qtext { font-size: 14px; max-height: 9.5em; overflow: hidden; }
+.tag.ex { background: #efe7fb; color: #5b21b6; font-weight: 600; }
+.tag.dupx { background: #fde8e6; color: var(--danger); font-weight: 700; }
+.tag.dupn { background: var(--mark-soft); color: var(--mark); font-weight: 700; }
+.qcard.rv.exact { opacity: .65; }
+.qcard.rv.near { border-color: var(--mark); }
+.dbm-tree details { margin: 4px 0 4px 10px; } .dbm-tree summary { cursor: pointer; padding: 3px 0; } .dbm-leaf { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 3px 0 3px 18px; cursor: pointer; font: inherit; color: var(--ink); } .dbm-leaf:hover { background: var(--ok-soft, #eef); }
+.qlist > .qcard { content-visibility: auto; contain-intrinsic-size: auto 150px; }
+.sel-sm { padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: 13px; }
+.stbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.stbl th, .stbl td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+.nav button.adm { margin-left: 8px; border: 1px solid rgba(255,255,255,.28); }
+.qtext { font-family: 'Noto Serif Bengali','Hind Siliguri',serif; font-size: 15px; line-height: 1.85; }
+.qtext .opts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 16px; margin-top: 2px; padding-left: 4px; }
+.qtext .sub { display: flex; gap: 8px; padding-left: 12px; }
+.qtext .sub .mk2 { margin-left: auto; font-weight: 700; color: var(--mark); }
+.qact { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.empty { text-align: center; color: var(--muted); padding: 40px 16px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface); }
+
+/* ---------- প্রশ্নপত্র ---------- */
+.builder { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 22px; align-items: start; }
+.side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 74px; max-height: calc(100vh - 92px); overflow: auto; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.basket { display: flex; flex-direction: column; gap: 6px; }
+.bk { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; background: var(--surface); }
+.bk span.t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk .acts { display: flex; gap: 2px; }
+.bk .acts button { border: 0; background: transparent; padding: 2px 6px; border-radius: 6px; color: var(--muted); }
+.bk .acts button:hover { background: var(--accent-soft); color: var(--accent); }
+.stage { background: #cfd6e6; border-radius: 14px; padding: 22px; overflow: auto; }
+.sheet { background: #fff; color: #000; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 14mm; box-shadow: 0 10px 30px -8px rgba(20,33,61,.35); font-family: 'Noto Serif Bengali','Hind Siliguri',serif; line-height: 1.55; }
+.sheet .cols2 { column-count: 2; column-gap: 10mm; column-rule: 1px dashed #9aa3b5; }
+.p-head { text-align: center; border-bottom: 1.5px solid #000; padding-bottom: 6px; margin-bottom: 10px; }
+.p-head .t { font-size: 1.3em; font-weight: 700; }
+.p-head .s { font-weight: 700; display: flex; gap: 22px; justify-content: center; }
+.p-head .tm { display: flex; justify-content: space-between; font-weight: 600; margin-top: 4px; }
+.p-head .nt { font-size: .88em; margin-top: 3px; }
+.p-sec { display: flex; justify-content: space-between; font-weight: 700; margin: 10px 0 5px; break-after: avoid; }
+.p-item { display: flex; gap: 6px; margin-bottom: 5px; break-inside: avoid; }
+.p-item > .n { font-weight: 700; flex-shrink: 0; min-width: 1.5em; }
+.p-item > .b { min-width: 0; flex: 1; }
+.p-opts { display: grid; gap: 0 8px; margin-top: 1px; }
+.p-sub { display: flex; justify-content: space-between; gap: 8px; padding-left: 1.6em; margin: 2px 0; }
+.p-sub .l { display: flex; gap: 6px; }
+.p-sub .m { font-weight: 700; }
+.hint { font-size: 12px; color: var(--muted); margin: 0; }
+
+/* ---------- যুক্ত করুন ---------- */
+.addwrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.tb { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.tb button { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 2px 8px; font-size: 13px; }
+.tb button:hover { border-color: var(--accent); color: var(--accent); }
+.preview { background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; min-height: 80px; }
+
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 30px); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: .25s; pointer-events: none; z-index: 50; font-size: 14px; max-width: 90vw; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.foot { max-width: 1280px; margin: 0 auto; padding: 0 16px 40px; color: var(--muted); font-size: 12.5px; }
+
+@media (max-width: 1000px) {
+  .bank, .builder, .addwrap, .intro { grid-template-columns: 1fr; }
+  .filters, .side { position: static; max-height: none; }
+  .steps { grid-template-columns: 1fr; }
+  .nav { margin-left: 0; width: 100%; }
+  .stage { padding: 10px; }
+  .sheet { transform-origin: top left; }
+}
+
+/* ---------- হোম পেজ ও সবুজ হেডার ---------- */
+:root { --g: #0f6b4f; --gd: #0a4a37; --gold: #f4b63f; }
+.topbar { background: var(--g); box-shadow: 0 2px 12px #0003; }
+.brand { text-decoration: none; color: #fff; align-items: center; font-size: 21px; }
+.brand i { font-style: normal; background: var(--gold); color: #1d1a10; border-radius: 10px; padding: 0 9px; font-size: 18px; }
+.nav button { color: #e8f4ee; border-radius: 20px; }
+.nav button:hover { background: rgba(255,255,255,.15); }
+.nav button.on { background: #fff; color: var(--g); }
+.nav button.cta { background: var(--gold); color: #1d1a10; font-weight: 700; }
+.nav button.cta.on { background: var(--gold); color: #1d1a10; }
+.nav button.adm { border: 0; margin-left: 0; }
+#burger { display: none; margin-left: auto; background: transparent; color: #fff; border: 1px solid #fff6; border-radius: 8px; padding: 4px 12px; font-size: 18px; }
+@media (max-width: 860px) {
+  #burger { display: block; }
+  .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--gd); flex-direction: column; align-items: stretch; padding: 8px 14px 14px; margin: 0; box-shadow: 0 8px 16px #0004; }
+  .nav.open { display: flex; }
+  .nav button { padding: 11px 12px; }
+  .topbar-in { flex-wrap: nowrap; position: relative; }
+}
+.home { max-width: 960px; margin: 0 auto; }
+.home .hero { text-align: center; background: linear-gradient(150deg, var(--g), var(--gd)); color: #fff; border-radius: 20px; padding: 42px 18px; }
+.home .hero em { font-style: normal; background: #ffffff22; padding: 4px 14px; border-radius: 20px; font-size: 14px; }
+.home .hero h2 { font-family: var(--f-display); font-size: clamp(26px, 7vw, 40px); line-height: 1.35; margin: 14px 0 8px; }
+.home .hero h2 span { color: var(--gold); }
+.home .hero p { max-width: 520px; margin: 0 auto 18px; opacity: .92; }
+.hbtn { display: inline-block; padding: 10px 20px; border-radius: 30px; font-weight: 700; text-decoration: none; border: 2px solid var(--g); color: var(--g); background: #fff; cursor: pointer; }
+.hbtn.main { background: var(--gold); border-color: var(--gold); color: #1d1a10; }
+.hbtn.ghost { background: transparent; color: #fff; border-color: #fff8; margin-top: 8px; }
+.home h3 { text-align: center; font-family: var(--f-display); font-size: 22px; margin: 30px 0 12px; scroll-margin-top: 80px; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.three.four { grid-template-columns: repeat(4, 1fr); }
+.three > * { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--g); border-radius: 14px; padding: 14px; margin: 0; text-align: center; box-shadow: 0 3px 10px #0f6b4f12; }
+.three b { display: block; font-size: 17px; }
+.three small { display: block; font-size: 14px; color: var(--muted); }
+.three i { font-style: normal; font-size: 30px; display: block; }
+.num i { width: 44px; height: 44px; line-height: 44px; border-radius: 50%; background: var(--g); color: #fff; font-size: 20px; margin: 0 auto 6px; }
+.pick { cursor: pointer; font: inherit; color: inherit; width: 100%; }
+.pick u { display: inline-block; margin-top: 8px; text-decoration: none; color: var(--g); font-weight: 700; }
+.pick:hover { box-shadow: 0 6px 16px #0f6b4f30; }
+.home details { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; }
+.home summary { cursor: pointer; font-weight: 700; }
+.home .band { margin-top: 24px; background: var(--gd); color: #fff; border-radius: 18px; padding: 22px; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; font-size: 19px; }
+.sug .btn.pri { background: var(--g); border-color: var(--g); }
+.sug .qact { padding-top: 0; }
+.hfoot { text-align: center; color: var(--muted); font-size: 14px; padding: 24px 0 0; }
+@media (max-width: 760px) { .three.four { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .three { grid-template-columns: 1fr; } .three.four { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- বাঁ পাশে মেনু, ডান পাশে সাজেস্ট ---------- */
+.nav button.auth { background: rgba(255,255,255,.12); margin-top: 6px; }
+.modal { position: fixed; inset: 0; background: #0009; z-index: 60; padding: 16px; overflow: auto; }
+.modal[hidden] { display: none; }
+.rail { min-width: 0; }
+.rail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.rail-head h2 { font-family: var(--f-display); font-size: 16px; margin: 0; }
+.rail .sug-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.rail .qcard { grid-template-columns: 1fr; padding: 10px; gap: 6px; }
+.rail .qtext { font-size: 13.5px; max-height: 8.5em; overflow: hidden; }
+.rail .qact { display: block; }
+.rail .qact .btn { width: auto; padding: 3px 12px; background: var(--g); border-color: var(--g); color: #fff; }
+.rail .qcard.in .qact .btn { background: var(--surface); color: var(--ink); border-color: var(--line); }
+@media (min-width: 1000px) {
+  .topbar { position: fixed; left: 0; top: 0; bottom: 0; width: 210px; overflow: auto; z-index: 20; }
+  .topbar-in { flex-direction: column; align-items: stretch; flex-wrap: nowrap; padding: 16px 12px; gap: 16px; max-width: none; }
+  .nav { flex-direction: column; margin: 0; gap: 4px; }
+  .nav button { justify-content: flex-start; width: 100%; text-align: left; border-radius: 10px; }
+  .nav button.cta { justify-content: center; margin-top: 6px; }
+  #burger { display: none !important; }
+  main { margin-left: 210px; max-width: none; padding-left: 22px; padding-right: 22px; }
+  .filters { top: 16px; max-height: calc(100vh - 32px); }
+  .rail { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+}
+@media (min-width: 1000px) and (max-width: 1399px) { .bank { grid-template-columns: 270px minmax(0, 1fr); } .rail { grid-column: 1 / -1; position: static; max-height: none; } }
+@media (min-width: 1400px) { .bank { grid-template-columns: 270px minmax(0, 1fr) 320px; } .rail .sug-grid { grid-template-columns: 1fr; } }
+
+.rail .qcard.cq .qtext { max-height: none; }
+.rail .qcard.cq .sub { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; margin-top: 4px; font-size: 13px; }
+
+/* ---------- মেনুর ভেতরে পেইজ সেটআপ/লেআউট ---------- */
+.mgroup-wrap { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.mgroup { background: rgba(255,255,255,.1); border-radius: 10px; }
+.mgroup > summary { cursor: pointer; padding: 10px 12px; font-weight: 700; color: #fff; list-style: none; }
+.mgroup > summary::-webkit-details-marker { display: none; }
+.mgroup[open] > summary { border-bottom: 1px solid rgba(255,255,255,.18); }
+.mgroup .mbody { background: var(--surface); color: var(--ink); border-radius: 0 0 10px 10px; padding: 10px; text-align: left; }
+.mgroup .mbody .field { margin-bottom: 8px; }
+.mgroup .mbody .grid2 { grid-template-columns: 1fr 1fr; }
+.mid { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.mid .side { position: static; max-height: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; overflow: visible; }
+@media (min-width: 1000px) {
+  .topbar { width: 260px; }
+  main { margin-left: 260px; }
+  .nav button.auth, .nav button.cta { flex: none; }
+}
+@media (min-width: 1400px) { .builder { grid-template-columns: minmax(0, 1fr) 320px; } }
+@media (min-width: 1000px) and (max-width: 1399px) { .builder { grid-template-columns: minmax(0, 1fr); } .builder .rail { position: static; max-height: none; } }
+.modal .panel { background: var(--surface); }
+.payno { font-size: 22px; font-weight: 700; letter-spacing: 1px; text-align: center; background: var(--ok-soft); border-radius: 10px; padding: 8px; margin: 8px 0; }
+.sheet { position: relative; }
+body.locked .sheet::after { content: 'নমুনা'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 110px; color: rgba(192,57,43,.18); transform: rotate(-30deg); pointer-events: none; }
+
+@media print {
+  main { margin-left: 0 !important; }
+  .sheet { zoom: 1 !important; }
+  body { background: #fff; }
+  .topbar, .noprint, .foot, .toast, .side { display: none !important; }
+  main { padding: 0; max-width: none; }
+  .builder { display: block; }
+  .stage { background: none; padding: 0; overflow: visible; border-radius: 0; }
+  .sheet { box-shadow: none; margin: 0; width: auto; min-height: 0; }
+  .view:not(#view-paper) { display: none !important; }
+}
+
+/* v18 */
+.sheet.booklet { width:297mm; min-height:210mm; background-image:linear-gradient(to right,transparent calc(50% - .5px),#d5dae6 calc(50% - .5px),#d5dae6 calc(50% + .5px),transparent calc(50% + .5px)); }
+.sheet.booklet .cols2 { column-gap:18mm; }
+.pf-card { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--surface); margin-bottom:8px; }
+.pf-acts { display:flex; gap:6px; flex-wrap:wrap; }
+.sg-h { margin:12px 0 4px; color:#0f6b4f; font-size:15px; }
+.sg-li { padding:3px 0 3px 16px; position:relative; line-height:1.7; }
+.sg-li::before { content:'•'; position:absolute; left:3px; color:#0f6b4f; }
+.paper-export .btn { margin:2px 0; }
+</style>
+<style>
+/* গণিত, আরবি, ইংরেজি */
+.mj { font-family: var(--math-font, 'Cambria Math','STIX Two Math','Times New Roman',serif); white-space: nowrap; }
+.mj .mi { font-style: italic; } .mj .mn, .mj .mf, .mj .mo, .mj .mtxt { font-style: normal; }
+.mj .mo { padding: 0 0.16em; } .mj .mf { padding-right: 0.12em; } .mj .mf + .msup { margin-left: -0.12em; } .mj .mtxt { font-family: inherit; }
+.mfrac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 0.12em; font-size: 0.95em; line-height: 1.15; }
+.mfrac > .mnum { border-bottom: 1px solid currentColor; padding: 0 0.2em 0.05em; } .mfrac > .mden { padding: 0.05em 0.2em 0; }
+.msqrt { display: inline-flex; align-items: stretch; vertical-align: middle; } .msqrt .mrad { font-size: 1.15em; line-height: 1; }
+.msqrt .mradbody { border-top: 1px solid currentColor; padding: 0 0.12em; margin-left: -0.05em; } .msqrt .mdeg { font-size: 0.6em; align-self: flex-start; margin-right: -0.2em; }
+.msup, .msub { font-size: 0.72em; line-height: 0; }
+.msscripts { display: inline-flex; flex-direction: column; vertical-align: middle; font-size: 0.72em; line-height: 1.1; margin-left: 0.05em; }
+.mnary { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1; margin: 0 0.15em; }
+.mnary .mnsym { font-size: 1.5em; } .mnary .mnlim { font-size: 0.65em; min-height: 0.7em; }
+.macc { display: inline-flex; flex-direction: column; align-items: center; vertical-align: bottom; line-height: 1; } .macc .macct { font-size: 0.8em; line-height: 0.6; }
+.mbar { padding: 0 0.05em; }
+.seg-ar { font-family: var(--ar-font, 'Amiri','Traditional Arabic',serif); font-size: calc(1em * var(--ar-scale, 1.15)); line-height: 1.7; unicode-bidi: isolate; }
+.seg-en { font-family: var(--en-font, 'Times New Roman',serif); unicode-bidi: isolate; }
+</style>
+<style id="paper-fixed">
+/* প্রশ্নপত্র: তিন কলাম স্থির উচ্চতায়; প্রিভিউ বাকি জায়গা জুড়ে, সাজেস্ট বক্স স্থির */
+.paper-quick { padding:11px; }
+.paper-quick .hint { font-size:12px; margin:4px 0 8px; }
+.builder .stage { scrollbar-gutter:stable; }
+@media (min-width:1000px) {
+  body.paper-mode main { max-width:none; padding:8px 12px; }
+  body.paper-mode .foot { display:none; }
+  body.paper-mode .builder { height:calc(100vh - 16px); align-items:stretch; grid-template-columns:minmax(220px,260px) minmax(0,1fr) minmax(250px,330px); gap:10px; }
+  body.paper-mode .builder .paper-left { position:static; height:100%; max-height:none; overflow:auto; }
+  body.paper-mode .builder .mid { height:100%; min-height:0; display:flex; }
+  body.paper-mode .builder .stage { flex:1 1 auto; width:100%; height:100%; min-height:0; overflow:auto; }
+  body.paper-mode .paper-rail-slot { height:100%; min-height:0; }
+  body.paper-mode .paper-rail-slot > .rail { position:static; height:100%; max-height:none; }
+}
+</style>
+<style id="paper-three-column">
+/* প্রশ্নপত্র নির্মাতা: স্ক্রিনশটের মতো বাম কন্ট্রোল, মাঝখানে লাইভ প্রিভিউ, ডানে সাজেশন */
+.builder { display:grid; grid-template-columns:minmax(205px,250px) minmax(260px,1fr) minmax(190px,260px); gap:10px; align-items:stretch; }
+.paper-left { min-width:0; display:flex; flex-direction:column; gap:9px; position:sticky; top:10px; max-height:calc(100vh - 20px); overflow:auto; background:#303030; color:#fff; padding:10px; border-radius:8px; }
+.paper-left .panel { padding:11px; background:#3a3a3a; color:#fff; border:1px solid #555; box-shadow:none; }
+.paper-panel-title { font-family:var(--f-display); font-size:17px; margin:0 0 10px; color:#fff; }
+.paper-left .field { margin-bottom:9px; }
+.paper-left .field label,.paper-left .lbl,.paper-left .hint { color:#eee; }
+.paper-left .field select, .paper-left .field input, .paper-left .field textarea { width:100%; min-width:0; padding:7px 8px; border:1px solid #aaa; border-radius:5px; background:#f4f4f4; color:#222; }
+.paper-left .mgroup-wrap { margin-top:10px; }
+.paper-left .mgroup { background:#444; }
+.paper-left .mgroup > summary { font-size:13px; padding:8px 10px; color:#fff; }
+.paper-left .mgroup .mbody { padding:9px; background:#f5f5f5; color:#222; border-radius:0 0 6px 6px; }
+.paper-left .mgroup .mbody label { color:#222; }
+.paper-left .mgroup .grid2 { grid-template-columns:1fr 1fr; }
+.paper-left .paper-export { display:flex; flex-direction:column; gap:8px; }
+.builder .mid { min-width:0; display:block; }
+.builder .stage { min-width:0; padding:12px; min-height:calc(100vh - 32px); background:#eee; }
+.builder .rail { min-width:0; position:sticky; top:10px; max-height:calc(100vh - 20px); overflow:auto; border-left:1px solid #aaa; padding-left:10px; }
+.builder .rail .rail-head { display:block; text-align:center; }
+.builder .rail .rail-head h2 { font-size:20px; line-height:1.4; }
+.builder .rail .sug-grid { grid-template-columns:1fr; }
+.builder .rail .qcard { padding:9px; }
+.builder .rail .qtext { max-height:none; }
+.paper-rail-slot { min-width:0; display:flex; flex-direction:column; gap:10px; }
+.paper-rail-slot > .rail { position:sticky; top:8px; height:calc(100vh - 16px); max-height:calc(100vh - 16px); min-height:0; overflow:hidden; display:flex; flex-direction:column; border-left:0; padding:0; }
+.paper-rail-slot > .rail .sug-grid { display:flex; flex:1 1 auto; min-height:0; overflow-y:auto; flex-direction:column; gap:8px; }
+.paper-rail-slot > .rail .sug-grid .qcard { flex:0 0 auto; }
+.paper-rail-slot > .rail .rail-head { flex:0 0 auto; position:sticky; top:0; z-index:2; background:var(--surface); padding:5px 0 8px; }
+.sug-pager { display:flex; align-items:center; justify-content:space-between; gap:6px; flex:0 0 auto; padding:8px 0 2px; background:var(--surface); border-top:1px solid var(--line); }
+.sug-pager .btn { min-width:68px; }
+.sug-pager .page-label { font-size:12px; color:var(--muted); text-align:center; }
+.paper-question-controls { padding:12px; margin-top:10px; }
+.paper-question-controls .field { min-width:0; margin:6px 0; }
+.paper-question-controls input { width:100%; min-width:0; }
+.paper-question-controls .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.paper-left .paper-export { margin-top:auto; }
+.sheet.landscape { width:297mm; min-height:210mm; }
+@media (max-width:639px) {
+  .paper-rail-slot { display:flex; flex-direction:column; }
+  .paper-rail-slot > .rail { order:0; position:static; height:65vh; max-height:65vh; }
+}
+@media (min-width:640px) and (max-width:999px) {
+  .builder { grid-template-columns:132px minmax(230px,1fr) 158px; gap:6px; }
+  .paper-left { padding:6px; }
+  .paper-left .panel { padding:7px; }
+  .builder .stage { padding:8px; min-height:calc(100vh - 100px); }
+  .builder .rail { padding-left:6px; }
+  .paper-rail-slot > .rail { max-height:calc(100vh - 16px); }
+  .builder .rail .rail-head h2 { font-size:16px; }
+}
+@media (max-width:639px) {
+  .builder { grid-template-columns:1fr; }
+  .paper-left { position:static; max-height:none; overflow:visible; }
+  .builder .rail { position:static; max-height:none; overflow:visible; }
+  .builder .rail .sug-grid { grid-template-columns:1fr; }
+  .builder .stage { padding:8px; min-height:0; }
+}
+@media print {
+  .paper-left { display:none !important; }
+  .builder { display:block !important; }
+  .builder .mid { display:block !important; }
+  .builder .rail { display:none !important; }
+}
+</style>
+</head>
+<body>
+<script>
+/* নিরাপত্তা-জাল: স্ক্রিপ্ট না চললে কারণ দেখায় ও সংরক্ষিত তথ্য মুছে সারানোর বাটন দেয় */
+(function () {
+  try { if (/[?&]reset\b/.test(location.search)) { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('prosnobhandar_') === 0) localStorage.removeItem(k); }); } } catch (e) {}
+  window.__errs = [];
+  function bar() {
+    var b = document.getElementById('errbar');
+    if (!b) {
+      b = document.createElement('div'); b.id = 'errbar';
+      b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;background:#7f1d1d;color:#fff;padding:10px 12px;font:13px/1.5 sans-serif;white-space:pre-wrap;max-height:50vh;overflow:auto';
+      (document.body || document.documentElement).appendChild(b);
+    }
+    return b;
+  }
+  window.__showErr = function () {
+    var b = bar();
+    b.innerHTML = '';
+    var t = document.createElement('div');
+    t.textContent = 'পাতার স্ক্রিপ্টে সমস্যা হয়েছে। এই লেখাটির স্ক্রিনশট পাঠান:\n' + window.__errs.join('\n');
+    b.appendChild(t);
+    var btn = document.createElement('button');
+    btn.textContent = 'সংরক্ষিত তথ্য মুছে আবার চেষ্টা করুন';
+    btn.style.cssText = 'margin-top:8px;padding:8px 12px;border-radius:8px;border:0;background:#fff;color:#7f1d1d;font-weight:700';
+    btn.onclick = function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('prosnobhandar_') === 0) localStorage.removeItem(k); }); } catch (e) {} location.reload(); };
+    b.appendChild(btn);
+  };
+  window.addEventListener('error', function (e) {
+    window.__errs.push((e.message || 'ত্রুটি') + (e.lineno ? ' (লাইন ' + e.lineno + ')' : ''));
+    window.__showErr();
+  });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('promise: ' + (e.reason && e.reason.message || e.reason)); });
+  setTimeout(function () {
+    if (window.__ready) return;
+    if (!document.getElementById('endmark')) window.__errs.push('index.html অসম্পূর্ণ আপলোড হয়েছে (শেষ অংশ নেই)');
+    else if (!window.__loaded) window.__errs.push('app.js লোড হয়নি। index.html-এর পাশে app.js ফাইলও আপলোড করুন');
+    else window.__errs.push('app.js লোড হয়েছে কিন্তু পাতা শুরু হয়নি');
+    window.__showErr();
+  }, 3000);
+})();
+</script>
+<header class="topbar noprint">
+  <div class="topbar-in">
+    <a href="#home" class="brand" id="brand" data-go="home"><i>প্র</i><span>প্রশ্নঘর</span></a>
+    <button id="burger" aria-label="মেনু" aria-expanded="false">☰</button>
+    <nav class="nav" id="nav">
+      <button data-v="home" class="on">হোম</button>
+      <button data-v="bank">প্রশ্নব্যাংক</button>
+      <button data-v="paper">প্রশ্নপত্র <span class="badge" id="basket-n">০</span></button>
+      <button data-v="ai">✦ AI সাজেস্ট</button>
+      <button data-v="sugg">📌 সাজেশন</button>
+      <button data-v="add">প্রশ্ন যুক্ত করুন</button>
+      <button data-v="profile">👤 প্রোফাইল</button>
+      <button data-v="admin" class="adm">অ্যাডমিন</button>
+      <button data-v="paper" class="cta">প্রশ্ন বানান</button>
+      <button id="authBtn" class="auth" type="button">👤 লগইন</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ============ হোম ============ -->
+<section class="view home" id="view-home">
+ <section class="hero">
+  <em>PSC • JSC • SSC • HSC • আলিম</em>
+  <h2>পাবলিক পরীক্ষার প্রশ্নে<br><span>প্রশ্নপত্র বানান কয়েক মিনিটে</span></h2>
+  <p>শ্রেণি, বিষয় ও অধ্যায় বেছে প্রশ্ন নিন, সাজান, তারপর পছন্দের কাগজে বা বুকলেটে প্রিন্ট করুন বা Word নিন।</p>
+  <div><a class="hbtn main" href="#paper" data-go="paper">প্রশ্ন বানান →</a> <a class="hbtn ghost" href="#steps" data-scroll="steps">কীভাবে কাজ করে</a></div>
+ </section>
+
+   
+
+ <h3 id="divisions">আপনার স্তর বেছে নিন</h3>
+ <div class="three four">
+  <button class="pick" data-cls="৫ম শ্রেণি"><i>🎒</i><b>প্রাথমিক</b><small>পঞ্চম শ্রেণি • PSC/বৃত্তি</small><u>শুরু করুন →</u></button>
+  <button class="pick" data-cls="৮ম শ্রেণি"><i>📘</i><b>ষষ্ঠ–অষ্টম</b><small>JSC ও জুনিয়র স্তর</small><u>শুরু করুন →</u></button>
+  <button class="pick" data-cls="৯ম-১০ম শ্রেণি (SSC)"><i>🎓</i><b>SSC</b><small>নবম–দশম শ্রেণি</small><u>শুরু করুন →</u></button>
+  <button class="pick" data-cls="একাদশ-দ্বাদশ শ্রেণি (HSC)"><i>🏛️</i><b>HSC</b><small>একাদশ–দ্বাদশ শ্রেণি</small><u>শুরু করুন →</u></button>
+ </div>
+
+ <h3 id="steps">তিন ধাপে প্রশ্নপত্র</h3>
+ <div class="three num">
+  <div><i>১</i><b>বেছে নিন</b><small>শ্রেণি, বিষয়, অধ্যায় ও প্রশ্নের ধরন</small></div>
+  <div><i>২</i><b>সাজান</b><small>প্রশ্ন যুক্ত করুন, ক্রম বদলান বা নিজের প্রশ্ন লিখুন</small></div>
+  <div><i>৩</i><b>প্রিন্ট করুন</b><small>প্রিভিউ দেখে প্রিন্ট, PDF বা Word নিন</small></div>
+ </div>
+
+ <h3 id="features">যা যা পাবেন</h3>
+ <div class="three">
+  <div><i>📝</i><b>নানা ধরনের প্রশ্ন</b><small>MCQ, শূন্যস্থান, সংক্ষিপ্ত ও সৃজনশীল</small></div>
+  <div><i>∑</i><b>গণিতের সমীকরণ</b><small>Word ফাইলেও সমীকরণ ঠিক থাকে</small></div>
+  <div><i>🌙</i><b>আরবি ও ইংরেজি</b><small>অটো বা নিজে বেছে ফরম্যাট</small></div>
+  <div><i>📖</i><b>বুকলেট ও কলাম</b><small>A4, A5, একাধিক কলাম</small></div>
+  <div><i>✦</i><b>AI সাজেস্ট</b><small>নিজের API key দিয়ে নতুন প্রশ্ন সাজেস্ট</small></div>
+  <div><i>📄</i><b>PDF থেকে প্রশ্ন</b><small>অ্যাডমিন PDF দিলে প্রশ্ন ব্যাংকে যুক্ত হয়, ডুপ্লিকেট ছাড়া</small></div>
+ </div>
+
+ <h3 id="faq">সাধারণ জিজ্ঞাসা</h3>
+ <details><summary>টাকা লাগে?</summary>না, ব্যবহার বিনামূল্যে। শুধু AI সাজেস্টে আপনার নিজের API key লাগে।</details>
+ <details><summary>প্রশ্ন কি বোর্ডের বই থেকে হুবহু?</summary>না। ব্যবহারের আগে পাঠ্যবই বা মূল প্রশ্নের সাথে মিলিয়ে নিন, বিশেষ করে উত্তর।</details>
+ <details><summary>আমার প্রশ্ন কোথায় থাকে?</summary>আপনার যুক্ত করা প্রশ্ন ও প্রশ্নপত্র এই ব্রাউজারে থাকে। সবার জন্য ডেটাবেসের প্রশ্ন অ্যাডমিন যুক্ত করেন।</details>
+ <section class="band"><b>আজই প্রথম প্রশ্নপত্রটি বানান</b><a class="hbtn main" href="#bank" data-go="bank">শুরু করুন</a></section>
+ <footer class="hfoot">© ২০২৬ প্রশ্নঘর</footer>
+</section>
+
+<!-- ============ প্রশ্নব্যাংক ============ -->
+<section class="view" id="view-bank">
+
+
+  <div class="bank">
+    <aside class="panel filters noprint" aria-label="ফিল্টার">
+      <div class="field"><label for="f-class">শ্রেণি</label><select id="f-class"></select></div>
+      <div class="field"><label for="f-subject">বিষয়</label><select id="f-subject"></select></div>
+      <div>
+        <div class="lbl">অধ্যায় <button class="btn sm" id="ch-all" style="float:right;padding:0 8px">সব</button></div>
+        <div class="chapters" id="f-chapters"></div>
+      </div>
+      <div><div class="lbl">প্রশ্নের ধরন</div><div class="chips" id="f-types"></div></div>
+      <div class="field"><label for="f-search">খুঁজুন</label><input type="search" id="f-search" placeholder="কীওয়ার্ড লিখুন"></div>
+      <div><div class="lbl">উৎস</div><div class="chips" id="f-src"></div></div>
+    </aside>
+
+    <div>
+      <div class="auto noprint">
+        <div style="flex-basis:100%;font-weight:700">অটো নির্বাচন <span class="hint" style="font-weight:400">— বাছা অধ্যায়গুলো থেকে এলোমেলোভাবে</span></div>
+        <div class="field"><label for="a-mcq">MCQ</label><input type="number" id="a-mcq" min="0" value="10"></div>
+        <div class="field"><label for="a-fill">শূন্যস্থান</label><input type="number" id="a-fill" min="0" value="5"></div>
+        <div class="field"><label for="a-short">সংক্ষিপ্ত</label><input type="number" id="a-short" min="0" value="5"></div>
+        <div class="field"><label for="a-cq">সৃজনশীল</label><input type="number" id="a-cq" min="0" value="2"></div>
+        <button class="btn pri" id="a-go">প্রশ্নপত্রে যুক্ত করুন</button>
+      </div>
+      <div class="results-head noprint">
+        <h2 id="r-title">প্রশ্ন</h2>
+        <div class="sp">
+          <button class="btn" id="r-addall">সবগুলো যুক্ত করুন</button>
+          <button class="btn" id="r-export">ব্যাংক এক্সপোর্ট</button>
+          <button class="btn pri" id="r-pdf">📄 PDF থেকে প্রশ্ন যোগ</button>
+          <button class="btn" id="r-import">ব্যাংক ইমপোর্ট</button>
+          <input type="file" id="r-file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <div class="qlist" id="qlist"></div>
+    </div>
+    <aside class="rail noprint" id="sug" aria-label="সাজেস্ট করা প্রশ্ন" hidden>
+      <div class="rail-head"><h2 id="sug-title">সাজেস্ট ৩০ টি প্রশ্ন</h2><button class="btn sm" id="sug-more" type="button">↻ অন্য ৩০টি</button></div>
+      <div class="sug-grid" id="sug-list"></div>
+      <div class="sug-pager"><button class="btn sm" id="sug-prev" type="button">← আগের</button><span class="page-label" id="sug-page-label">১ / ৩</span><button class="btn sm" id="sug-next" type="button">পরের →</button></div>
+    </aside>
+
+  </div>
+</section>
+
+<!-- ============ প্রশ্নপত্র ============ -->
+<section class="view" id="view-paper" hidden>
+  <div class="builder">
+    <aside class="paper-left noprint">
+      <div class="panel paper-setup-panel">
+        <h2 class="paper-panel-title">⚙️ প্রশ্ন সেটআপ</h2>
+        <div class="field"><label for="paper-class">শ্রেণি</label><select id="paper-class"></select></div>
+        <div class="field"><label for="paper-subject">বিষয়</label><select id="paper-subject"></select></div>
+        <div class="field"><label for="paper-type">প্রশ্নের ধরন</label><select id="paper-type"><option value="all">সব ধরনের প্রশ্ন</option><option value="cq">সৃজনশীল প্রশ্ন</option></select></div>
+        <div class="field" id="paper-cq-count-wrap" hidden><label for="paper-cq-count">কয়টি সৃজনশীল প্রশ্ন যুক্ত করবেন?</label><input type="number" id="paper-cq-count" value="2" min="1" max="30"></div>
+        <div class="mgroup-wrap" id="paper-menu-slot">
+          <details class="mgroup" id="mg-setup" open><summary>📄 পেইজ সেটআপ</summary><div class="mbody">
+          <div class="field" style="margin-bottom:8px"><label for="h-institution">প্রতিষ্ঠানের নাম</label><input type="text" id="h-institution" placeholder="প্রতিষ্ঠানের নাম লিখুন"></div><div class="field" style="margin-bottom:8px"><label for="h-title">শিরোনাম</label><input type="text" id="h-title" value="বার্ষিক পরীক্ষা – ২০২৬"></div>
+          <div class="grid2" style="margin-bottom:8px">
+            <div class="field"><label for="h-class">শ্রেণি (হেডার)</label><input type="text" id="h-class"></div>
+            <div class="field"><label for="h-subject">বিষয় (হেডার)</label><input type="text" id="h-subject"></div>
+            <div class="field"><label for="h-time">সময়</label><input type="text" id="h-time" value="সময়: ২ ঘণ্টা"></div>
+            <div class="field"><label for="h-marks">পূর্ণমান</label><input type="text" id="h-marks" placeholder="অটো"></div>
+          </div>
+          <div class="field"><label for="h-note">নির্দেশনা</label><textarea id="h-note" rows="2">(দ্রষ্টব্য: ডান পাশের সংখ্যা প্রশ্নের পূর্ণমান জ্ঞাপক। সকল প্রশ্নের উত্তর দিতে হবে।)</textarea></div></div></details>
+          <details class="mgroup" id="mg-layout" open><summary>🧩 পেইজ লেআউট</summary><div class="mbody">
+          <div class="grid2">
+            <div class="field" style="grid-column:1/-1"><label for="s-layout">পেইজ ধরন</label><select id="s-layout"><option value="normal">সাধারণ পেইজ</option><option value="booklet">📖 বুকলেট (A4 আড়াআড়ি, মাঝে ভাঁজ, ২ পেইজ পাশাপাশি)</option></select></div>
+            <div class="field"><label for="s-orient">পেইজ দিক</label><select id="s-orient"><option value="portrait">Portrait (লম্বালম্বি)</option><option value="landscape">Landscape (আড়াআড়ি)</option></select></div>
+            <div class="field"><label for="s-cols">কলাম</label><select id="s-cols"><option value="2">২ কলাম</option><option value="1">১ কলাম</option></select></div>
+            <div class="field"><label for="s-size">ফন্ট সাইজ (pt)</label><input type="number" id="s-size" value="11" min="8" max="16" step="0.5"></div>
+            <div class="field"><label for="s-font">বাংলা ফন্ট</label><select id="s-font"><option value="noto">Noto Serif Bengali</option><option value="kalpurush">Kalpurush</option><option value="solaiman">SolaimanLipi</option><option value="nikosh">Nikosh</option><option value="sutonny">SutonnyOMJ</option></select></div>
+            <div class="field"><label for="s-digits">সংখ্যা</label><select id="s-digits"><option value="keep">যেমন লেখা</option><option value="bn">বাংলা</option><option value="en">ইংরেজি</option></select></div>
+          </div>
+</div></details>
+        </div>
+      </div>
+      <div class="panel paper-question-controls noprint">
+        <h3 class="paper-panel-title">🧮 প্রশ্ন সেটআপ</h3>
+        <div class="lbl">ডাটাবেইজ থেকে স্বয়ংক্রিয়ভাবে প্রশ্ন বাছাই</div>
+        <div class="grid2">
+          <div class="field"><label for="p-count-mcq">MCQ সংখ্যা</label><input id="p-count-mcq" type="number" min="0" max="100" value="10"></div>
+          <div class="field"><label for="p-count-fill">শূন্যস্থান</label><input id="p-count-fill" type="number" min="0" max="100" value="5"></div>
+          <div class="field"><label for="p-count-short">সংক্ষিপ্ত</label><input id="p-count-short" type="number" min="0" max="100" value="5"></div>
+          <div class="field"><label for="p-count-cq">সৃজনশীল (CQ)</label><input id="p-count-cq" type="number" min="0" max="30" value="2"></div>
+        </div>
+        <button class="btn pri" id="p-auto-pick" type="button">প্রশ্ন সাজিয়ে দিন</button>
+        <div class="lbl" style="margin-top:12px">প্রতি প্রশ্নের মান</div>
+        <div class="grid2">
+          <div class="field"><label for="m-mcq">MCQ</label><input type="number" id="m-mcq" value="1" min="0" step="0.5"></div>
+          <div class="field"><label for="m-fill">শূন্যস্থান</label><input type="number" id="m-fill" value="1" min="0" step="0.5"></div>
+          <div class="field"><label for="m-short">সংক্ষিপ্ত</label><input type="number" id="m-short" value="2" min="0" step="0.5"></div>
+        </div>
+      </div>
+      <div class="panel paper-quick noprint">
+        <h3 class="paper-panel-title">✍️ নিজে প্রশ্ন লিখুন</h3>
+        <div class="field"><label for="q-type">ধরন</label><select id="q-type"><option value="short">সংক্ষিপ্ত</option><option value="fill">শূন্যস্থান</option><option value="mcq">MCQ</option><option value="cq">সৃজনশীল</option></select></div>
+        <div class="field"><textarea id="q-text" rows="5" placeholder="প্রতি লাইনে একটি প্রশ্ন লিখুন"></textarea></div>
+        <p class="hint" id="q-hint">সংক্ষিপ্ত ও শূন্যস্থান: প্রতি লাইনে একটি প্রশ্ন। MCQ: প্রশ্নের পর ক. খ. গ. ঘ. দিন। সৃজনশীল: উদ্দীপক, নিচে ক/খ/গ/ঘ (প্রশ্ন | মান), প্রতি প্রশ্নের মাঝে ফাঁকা লাইন।</p>
+        <button class="btn pri" id="q-add" type="button">প্রশ্নপত্রে যুক্ত করুন</button>
+      </div>
+      <div class="panel">
+        <div class="results-head" style="margin-bottom:8px"><div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin:0">বাছাই করা প্রশ্ন <span id="bk-n">(০)</span></div><button class="btn sm danger" id="bk-clear" style="margin-left:auto">সব মুছুন</button></div>
+        <div class="basket" id="basket"></div>
+        <p class="hint" style="margin-top:8px">প্রশ্নপত্রে ধরন অনুযায়ী ভাগ হয়ে নম্বর নিজে বসে যায়। ↑↓ দিয়ে ক্রম বদলান।</p>
+      </div>
+      <div class="panel paper-export">
+        <button class="btn pri" id="b-print">প্রিন্ট / PDF</button>
+        <button class="btn" id="b-docx">Word (.docx) নামান</button>
+        <button class="btn" id="b-save" type="button">💾 সংরক্ষণ (প্রোফাইলে)</button>
+        <button class="btn danger" id="b-new" type="button">🧹 নতুন / খালি প্রশ্নপত্র</button>
+        <p class="hint" id="draft-st" role="status"></p>
+        <p class="hint">Word ফাইলে গণিত সম্পাদনাযোগ্য Equation হিসেবে যায়।</p>
+      </div>
+    </aside>
+    <div class="mid">
+      <div class="stage"><div class="sheet" id="sheet"></div></div>
+    </div>
+    <div class="paper-rail-slot">
+    </div>
+  </div>
+</section>
+
+<!-- ============ AI / অনলাইন সাজেশন ============ -->
+<section class="view" id="view-ai" hidden>
+  <div class="addwrap noprint">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="panel">
+        <h2 style="font-family:var(--f-display);margin:0 0 4px">AI দিয়ে প্রশ্ন সাজেস্ট</h2>
+        <p class="hint" style="margin-bottom:12px">শ্রেণি, বিষয় ও অধ্যায় দিন; AI সেই মানের প্রশ্ন বানিয়ে দেবে। পছন্দেরগুলো নিয়ে প্রশ্নপত্র করুন বা নিজের ব্যাংকে রাখুন।</p>
+        <div class="grid2" style="margin-bottom:10px">
+          <div class="field"><label for="ai-class">শ্রেণি</label><select id="ai-class"></select></div>
+          <div class="field"><label for="ai-subject">বিষয়</label><select id="ai-subject"></select></div>
+        </div>
+        <div class="field" style="margin-bottom:10px"><label for="ai-chapter">অধ্যায় / টপিক</label><input type="text" id="ai-chapter" list="ai-chapter-list" placeholder="যেমন: অধ্যায় ৩: বীজগাণিতিক রাশি"><datalist id="ai-chapter-list"></datalist></div>
+        <div class="grid2" style="margin-bottom:10px">
+          <div class="field"><label for="ai-type">প্রশ্নের ধরন</label><select id="ai-type"><option value="mcq">MCQ</option><option value="fill">শূন্যস্থান</option><option value="short">সংক্ষিপ্ত</option><option value="cq">সৃজনশীল</option></select></div>
+          <div class="field"><label for="ai-count">কয়টি প্রশ্ন</label><input type="number" id="ai-count" value="5" min="1" max="20"></div>
+          <div class="field"><label for="ai-level">কাঠিন্য</label><select id="ai-level"><option>সহজ</option><option selected>মাঝারি</option><option>কঠিন</option><option>বোর্ড পরীক্ষার মান</option></select></div>
+          <div class="field"><label for="ai-marks">প্রতি প্রশ্নের মান (ঐচ্ছিক)</label><input type="text" id="ai-marks" placeholder="যেমন: ১"></div>
+        </div>
+        <div class="field"><label for="ai-extra">বিশেষ নির্দেশ (ঐচ্ছিক)</label><textarea id="ai-extra" rows="2" placeholder="যেমন: পাঠ্যবইয়ের উদাহরণ ভিত্তিক, গাণিতিক সমীকরণসহ, আগের বছরের বোর্ড প্রশ্নের ধাঁচে"></textarea></div>
+        <button class="btn pri" id="ai-go" style="margin-top:12px;width:100%">✦ প্রশ্ন সাজেস্ট করুন</button>
+        <p class="hint" id="ai-status" style="margin-top:8px" role="status"></p>
+      </div>
+
+      <div class="panel">
+        <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">অনলাইনে নিজে খুঁজুন</div>
+        <div class="chips">
+          <button class="chip" id="ai-s-g">Google-এ প্রশ্ন</button><button class="chip" id="ai-s-b">Bing-এ প্রশ্ন</button><button class="chip" id="ai-s-n">NCTB-র বই</button>
+        </div>
+        <p class="hint" style="margin-top:8px">ওপরের শ্রেণি, বিষয় ও অধ্যায় ধরে সার্চ খুলবে। পছন্দের প্রশ্ন কপি করে "প্রশ্ন যুক্ত করুন" থেকে ব্যাংকে রাখুন।</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="results-head">
+        <h2 id="ai-rtitle">সাজেস্ট করা প্রশ্ন</h2>
+        <div class="sp"><button class="btn" id="ai-takeall" disabled>সবগুলো প্রশ্নপত্রে নিন</button></div>
+      </div>
+      <p class="hint" style="margin-bottom:10px">AI-র প্রশ্নে ভুল থাকতে পারে, বিশেষ করে গণিতের উত্তর ও পাঠ্যবইয়ের সাথে মিল। প্রশ্নপত্রে দেওয়ার আগে নিজে দেখে নিন; দরকারে "সম্পাদনা" করুন।</p>
+      <div class="qlist" id="ai-results"><div class="empty">বাঁ পাশে শ্রেণি, বিষয় ও অধ্যায় দিয়ে "প্রশ্ন সাজেস্ট করুন" চাপুন।</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ প্রশ্ন যুক্ত করুন ============ -->
+<section class="view" id="view-add" hidden>
+  <div class="addwrap noprint">
+    <div class="panel">
+      <h2 style="font-family:var(--f-display);margin:0 0 12px">নিজের প্রশ্ন যুক্ত করুন</h2>
+      <div class="grid2" style="margin-bottom:10px">
+        <div class="field"><label for="n-class">শ্রেণি</label><select id="n-class"></select></div>
+        <div class="field"><label for="n-subject">বিষয়</label><select id="n-subject"></select></div>
+        <div class="field"><label for="n-chapter">অধ্যায়</label><input type="text" id="n-chapter" list="n-chapter-list" placeholder="নির্বাচন করুন বা নতুন লিখুন"><datalist id="n-chapter-list"></datalist></div>
+        <div class="field"><label for="n-type">ধরন</label><select id="n-type"><option value="mcq">MCQ</option><option value="fill">শূন্যস্থান</option><option value="short">সংক্ষিপ্ত</option><option value="cq">সৃজনশীল</option></select></div>
+        <div class="field"><label for="n-marks">মান</label><input type="text" id="n-marks" placeholder="যেমন: ১"></div>
+      </div>
+      <div class="lbl">প্রশ্ন (একসাথে অনেকগুলো পেস্ট করা যাবে)</div>
+      <div class="tb" id="n-tb"></div>
+      <div class="field"><textarea id="n-text" rows="9"></textarea></div>
+      <p class="hint" id="n-help"></p>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="n-save">ব্যাংকে সংরক্ষণ করুন</button><button class="btn" id="n-sample">নমুনা বসান</button></div>
+    </div>
+    <div class="panel">
+      <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700">লাইভ প্রিভিউ</div>
+      <div class="preview" id="n-preview"></div>
+      <div class="lbl" style="margin-top:14px">লেখার নিয়ম</div>
+      <p class="hint" style="line-height:1.9">
+        গণিত: <code>$\frac{a}{b}$</code> <code>$x^{2}$</code> <code>$\sqrt{x}$</code> <code>$\sum_{i=1}^{n}$</code> <code>$\int_{a}^{b}$</code><br>
+        সাধারণ ভগ্নাংশ: <code>[[৩/৪]]</code><br>
+        আরবি: <code>{ar:قُلْ هُوَ اللَّهُ أَحَدٌ}</code> — বাংলার মাঝে আরবি অক্ষর নিজেই শনাক্ত হয়<br>
+        ইংরেজি: নিজেই শনাক্ত হয়, জোর করতে <code>{en:…}</code><br>
+        সৃজনশীল: প্রথমে উদ্দীপক, পরের লাইনে <code>ক. … | ১</code>, <code>খ. … | ২</code> (| এর পরে নম্বর); প্রশ্নগুলো ফাঁকা লাইন দিয়ে আলাদা করুন।
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ অ্যাডমিন: PDF থেকে প্রশ্ন ============ -->
+<section class="view" id="view-sugg" hidden>
+  <div class="panel"><h2 style="font-size:19px;margin-bottom:4px">📌 পরীক্ষা সাজেশন</h2>
+    <p class="hint" style="margin-bottom:10px">শ্রেণি ও বিষয় বেছে নিন; অ্যাডমিনের প্রকাশ করা সাজেশন এখানে দেখাবে।</p>
+    <div class="grid2"><div class="field"><label for="sg-class">শ্রেণি</label><select id="sg-class"></select></div><div class="field"><label for="sg-subject">বিষয়</label><select id="sg-subject"></select></div></div>
+  </div>
+  <div id="sg-list" style="margin-top:12px;display:grid;gap:12px"></div>
+</section>
+
+<section class="view" id="view-profile" hidden>
+  <div class="panel"><h2 style="font-size:19px;margin-bottom:10px">👤 আমার প্রোফাইল</h2><div id="pf-acc"></div></div>
+  <div class="panel" style="margin-top:12px"><h3 style="margin-bottom:8px">📝 চলমান ড্রাফ্ট</h3><div id="pf-draft"></div></div>
+  <div class="panel" style="margin-top:12px"><h3 style="margin-bottom:8px">🕘 সংরক্ষিত প্রশ্নপত্র ও হিস্টোরি</h3>
+    <div class="grid2" style="margin-bottom:10px"><div class="field"><label for="pf-q">খুঁজুন</label><input type="text" id="pf-q" placeholder="নাম লিখে খুঁজুন"></div><div class="field"><label for="pf-kind">ধরন</label><select id="pf-kind"><option value="">সব</option><option value="saved">সংরক্ষিত</option><option value="export">প্রিন্ট/এক্সপোর্ট</option></select></div></div>
+    <div id="pf-list"></div></div>
+</section>
+
+<section class="view" id="view-admin" hidden>
+  <div class="noprint">
+    <div class="panel" id="adm-lock" style="max-width:440px;margin:24px auto">
+      <h2 id="adm-lock-title" style="font-family:var(--f-display);margin:0 0 6px">অ্যাডমিন প্রবেশ</h2>
+      <p class="hint" style="margin-bottom:10px">শুধু অ্যাডমিন PDF থেকে প্রশ্ন ডেটাবেসে যোগ করতে পারবেন।</p>
+      <div class="field" style="margin-bottom:8px"><label for="adm-pin">PIN</label><input type="password" id="adm-pin" autocomplete="off"></div>
+      <div class="field" id="adm-pin2-wrap" style="margin-bottom:8px" hidden><label for="adm-pin2">আবার PIN</label><input type="password" id="adm-pin2" autocomplete="off"></div>
+      <button class="btn pri" id="adm-enter" style="width:100%">প্রবেশ করুন</button>
+      <p class="hint" id="adm-lock-msg" style="margin-top:8px;color:var(--danger)" role="status"></p>
+      <p class="hint" style="margin-top:8px">এই PIN শুধু এই ব্রাউজারে একটি তালা। ফাইল খুলে কেউ চাইলে এড়িয়ে যেতে পারে। সবার জন্য আসল অ্যাডমিন-নিয়ন্ত্রণ চাইলে সার্ভার বা Firebase লগইন লাগবে।</p>
+    </div>
+
+    <div id="adm-panel" hidden>
+      <div class="results-head"><h2>অ্যাডমিন • PDF থেকে প্রশ্ন ইমপোর্ট</h2><div class="sp"><a class="btn" href="#dbm" onclick="document.getElementById('dbm').scrollIntoView({behavior:'smooth'});return false">↓ ডেটাবেস ম্যানেজার</a><button class="btn" id="adm-logout">বের হোন</button></div></div>
+            <style>
+        #adm-menu{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+        #adm-menu button{border:1px solid var(--line,#d0d7de);background:var(--surface,#fff);color:var(--ink,#111);border-radius:999px;padding:8px 12px;font:600 13px/1.2 inherit;cursor:pointer}
+        #adm-menu button.main{background:#0f7b4f;border-color:#0f7b4f;color:#fff}
+        #adm-panel .panel{scroll-margin-top:175px}
+        #adm-fab{position:fixed;right:12px;bottom:76px;z-index:60;border:0;border-radius:999px;background:#14213d;color:#fff;padding:10px 14px;font:700 13px/1 inherit;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
+      </style>
+      <script>
+        function admGo(id){var e=document.getElementById(id);if(!e){return}
+          e.scrollIntoView({behavior:"smooth",block:"start"});
+          e.style.outline="3px solid #f4b400";e.style.outlineOffset="2px";
+          setTimeout(function(){e.style.outline=""},1800)}
+      </script>
+      <div id="adm-menu" role="navigation" aria-label="অ্যাডমিন মেনু">
+        <button class="main" type="button" onclick="admGo('adm-ai-host')">✦ AI সাজেস্ট</button>
+        <button type="button" onclick="admGo('gen-panel')">🤖 অটো জেনারেটর (একসাথে অনেক)</button>
+        <button type="button" onclick="admGo('adm-ai-panel')">🔑 AI Key</button>
+        <button type="button" onclick="admGo('adm-pdf-panel')">📄 PDF ইমপোর্ট</button>
+        <button type="button" onclick="admGo('adm-verify-panel')">✅ যাচাই</button>
+        <button type="button" onclick="admGo('dbm')">🗄 ডেটাবেস ম্যানেজার</button>
+        <button type="button" onclick="admGo('adm-sugg')">📌 সাজেশন এন্ট্রি</button>
+        <button type="button" onclick="admGo('adm-pay-panel')">💳 পেমেন্ট</button>
+      </div>
+      <div id="adm-ai-host" style="margin:0 0 14px"></div>
+      <button id="adm-fab" type="button" onclick="window.scrollTo({top:document.getElementById('adm-panel').offsetTop-150,behavior:'smooth'})">☰ মেনু</button>
+      <div class="addwrap">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="panel" id="adm-pdf-panel">
+            <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">১. কোন শ্রেণি, বিষয় ও পরীক্ষার প্রশ্ন</div>
+            <div class="grid2" style="margin-bottom:8px">
+              <div class="field"><label for="adm-class">শ্রেণি</label><select id="adm-class"></select></div>
+              <div class="field"><label for="adm-subject">বিষয়</label><select id="adm-subject"></select></div>
+              <div class="field"><label for="adm-chapter">অধ্যায় (একাধিক হলে কমা , দিয়ে আলাদা)</label><input type="text" id="adm-chapter" list="adm-chapter-list" placeholder="PDF-এ 'অধ্যায় ১:' লেখা থাকলে অটো। নয়তো এখানে লিখুন"><datalist id="adm-chapter-list"></datalist></div>
+              <div class="field"><label for="adm-exam">পরীক্ষা / উৎস</label><input type="text" id="adm-exam" placeholder="যেমন: PSC ২০২৪, ঢাকা বোর্ড SSC ২০২৩"></div>
+              <div class="field"><label for="adm-marks">প্রতি প্রশ্নের মান (ঐচ্ছিক)</label><input type="text" id="adm-marks" placeholder="১"></div>
+              <div class="field"><label for="adm-type">প্রশ্নের ধরন</label><select id="adm-type"><option value="">অটো শনাক্ত</option><option value="mcq">সব MCQ</option><option value="fill">সব শূন্যস্থান</option><option value="short">সব সংক্ষিপ্ত</option><option value="cq">সব সৃজনশীল</option></select></div>
+            </div>
+            <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin:12px 0 6px">২. PDF দিন</div>
+            <div class="field"><label for="adm-file">এক বা একাধিক PDF</label><input type="file" id="adm-file" accept="application/pdf,.pdf" multiple></div>
+            <div class="field" style="margin-top:8px"><label for="adm-txt">অথবা টেক্সট ফাইল (.txt) — বাছলেই পড়া শুরু হবে</label><input type="file" id="adm-txt" accept=".txt,text/plain" multiple></div>
+            <label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-size:13px"><input type="checkbox" id="adm-twocol"> PDF-এর পাতা ২ কলামে সাজানো (বাঁ কলাম আগে, তারপর ডান কলাম পড়বে)</label>
+            <button class="btn pri" id="adm-read" style="width:100%">PDF পড়ুন ও প্রশ্ন বের করুন</button>
+            <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">PDF না থাকলে কপি করা লেখা পেস্ট করুন</summary>
+              <div class="field" style="margin-top:6px"><textarea id="adm-paste" rows="6" placeholder="১. ... ক. ... খ. ... গ. ... ঘ. ..."></textarea></div>
+              <button class="btn" id="adm-pastego" style="margin-top:6px">লেখা থেকে প্রশ্ন বের করুন</button>
+            </details>
+            <p class="hint" id="adm-status" style="margin-top:8px" role="status"></p>
+            <p class="hint" style="margin-top:6px">PDF-এর লেখা পড়া হয়, ছবি বা স্ক্যান করা পাতা পড়া যায় না। ছবি ও গণিতের সূত্র সাধারণ লেখা হিসেবে আসে, যাচাইয়ের ধাপে ঠিক করে নিন।</p>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="panel">
+            <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">ডেটাবেস</div>
+            <div id="adm-stats"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn" id="adm-export">questions-db.json নামান</button>
+              <button class="btn" id="adm-import">JSON ইমপোর্ট</button>
+              <input type="file" id="adm-import-file" accept=".json,application/json" hidden>
+            </div>
+            <p class="hint" style="margin-top:8px">সব শিক্ষকের জন্য প্রশ্ন দেখাতে নামানো <code>questions-db.json</code> ফাইলটি এই HTML ফাইলের পাশে (একই ফোল্ডারে বা GitHub-এ) রাখুন। সাইট খোলার সময় ফাইলটি নিজে নিজে পড়ে নেবে।</p>
+            <div class="grid2" style="margin-top:10px;align-items:end"><div class="field"><label for="adm-newpin">নতুন PIN</label><input type="password" id="adm-newpin" autocomplete="off"></div><button class="btn" id="adm-pinbtn">PIN বদলান</button></div>
+          </div>
+          <div class="panel" id="adm-pay-panel">
+            <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">পেমেন্ট (দাম ও অনুমোদন)</div>
+            <div class="grid2" style="margin-bottom:8px">
+              <div class="field"><label for="adm-pmode">পদ্ধতি</label><select id="adm-pmode"><option value="auto">অটো (আইডি দিলেই ডাউনলোড)</option><option value="approval">অনুমোদন (আমি দেখে অনুমোদন দেব)</option></select></div>
+              <div class="field"><label for="adm-prate">প্রতি প্রশ্ন (টাকা)</label><input type="number" id="adm-prate" step="0.5"></div>
+              <div class="field"><label for="adm-pmin">সর্বনিম্ন (টাকা)</label><input type="number" id="adm-pmin" step="1"></div>
+            </div>
+            <div class="field"><label for="adm-psubs">বিষয়ভিত্তিক দাম (প্রতি লাইনে: বিষয়=টাকা)</label><textarea id="adm-psubs" rows="3"></textarea></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn pri" id="adm-psave">দাম ও পদ্ধতি সংরক্ষণ</button><button class="btn" id="adm-pload">পেমেন্ট তালিকা আনুন</button></div>
+            <p class="hint" id="adm-pmsg" style="margin-top:6px" role="status"></p>
+            <div id="adm-plist" style="margin-top:8px"></div>
+          </div>
+          <div class="panel" id="adm-ai-panel">
+        <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">AI সংযোগ (শুধু অ্যাডমিনের নিজের API Key)</div>
+        <div class="grid2" style="margin-bottom:10px">
+          <div class="field"><label for="ai-provider">AI সেবা</label><select id="ai-provider"><option value="gemini">Google Gemini (ফ্রি Key পাওয়া যায়)</option><option value="claude">Anthropic Claude</option><option value="openai">OpenAI</option></select></div>
+          <div class="field"><label for="ai-model">মডেল</label><input type="text" id="ai-model"></div>
+        </div>
+        <div class="field"><label for="ai-key">API Key</label><input type="text" id="ai-key" autocomplete="off" spellcheck="false" style="-webkit-text-security:disc" placeholder="এখানে Key পেস্ট করুন"></div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px"><input type="checkbox" id="ai-remember"> এই ব্রাউজারে Key মনে রাখুন</label>
+        <label style="display:flex;gap:8px;align-items:flex-start;margin-top:6px;font-size:13px" id="ai-web-wrap"><input type="checkbox" id="ai-web" style="margin-top:4px"> <span>অনলাইনে খুঁজে সাজেস্ট (Gemini-র Google Search সহ; পাঠ্য ও অনলাইন উৎস ধরে)</span></label>
+        <p class="hint" style="margin-top:8px">Key শুধু আপনার ব্রাউজার থেকে সরাসরি ওই AI সেবায় যায়, এই সাইটের কোনো সার্ভারে নয়। মনে রাখার টিক না দিলে ট্যাব বন্ধ হলে মুছে যায়। অন্যের কম্পিউটারে "মনে রাখুন" দেবেন না।</p>
+      </div>
+
+        </div>
+      </div>
+
+      <div class="panel" id="adm-verify-panel" style="margin-top:14px">
+        <div class="results-head" style="margin-bottom:8px">
+          <h2 style="font-size:17px">৩. যাচাই করে যোগ করুন</h2>
+          <div class="sp">
+            <button class="btn sm" id="adm-selnew">নতুনগুলো বাছুন</button>
+            <button class="btn sm" id="adm-selnear">প্রায় একই সহ বাছুন</button>
+            <button class="btn sm" id="adm-selnone">সব বাদ দিন</button>
+            <button class="btn sm danger" id="adm-clear">তালিকা মুছুন</button>
+            <button class="btn pri" id="adm-save" disabled>ডেটাবেসে যোগ করুন (০টি)</button>
+          </div>
+        </div>
+        <p class="hint" id="adm-count" style="margin-bottom:10px"></p>
+        <p class="hint" style="margin-bottom:10px">যে প্রশ্ন ডেটাবেসে বা নমুনায় হুবহু আছে, সেটা কখনো দ্বিতীয়বার যোগ হয় না। "প্রায় একই" প্রশ্ন নিজে বাছলে তবেই যোগ হবে।</p>
+        <div class="qlist" id="adm-list"></div>
+      </div>
+
+      <div class="panel" id="dbm" style="margin-top:14px">
+        <div class="results-head" style="margin-bottom:8px"><h2 style="font-size:17px">৪. ডেটাবেস ম্যানেজার • সম্পাদনা, মোছা ও রিলিজ</h2></div>
+        <p class="hint" style="margin-bottom:10px">যোগ করা প্রশ্ন প্রথমে <b>খসড়া</b> থাকে (শুধু আপনি দেখেন)। শ্রেণি → বিষয় → অধ্যায় বেছে ঠিকঠাক দেখে নিয়ে <b>রিলিজ</b> করলে সব ব্যবহারকারী পাবেন। কিছু না বেছে বোতাম চাপলে বর্তমান তালিকার সবগুলোর ওপর কাজ হয়; টিক দিলে শুধু টিক দেওয়াগুলোর ওপর।</p>
+        <details style="margin-bottom:10px"><summary class="hint" style="cursor:pointer">সব শ্রেণি–বিষয়–অধ্যায় এক নজরে (ক্লিক করে খুলুন)</summary><div id="dbm-tree" class="dbm-tree"></div></details>
+        <div class="grid2" style="margin-bottom:8px">
+          <div class="field"><label for="dbm-class">শ্রেণি</label><select id="dbm-class"></select></div>
+          <div class="field"><label for="dbm-subject">বিষয়</label><select id="dbm-subject"></select></div>
+          <div class="field"><label for="dbm-chapter">অধ্যায়</label><select id="dbm-chapter"></select></div>
+          <div class="field"><label for="dbm-type">ধরন</label><select id="dbm-type"><option value="">সব ধরন</option><option value="mcq">MCQ</option><option value="fill">শূন্যস্থান</option><option value="short">সংক্ষিপ্ত</option><option value="cq">সৃজনশীল</option></select></div>
+          <div class="field"><label for="dbm-st">অবস্থা</label><select id="dbm-st"><option value="">সব</option><option value="draft">খসড়া</option><option value="rel">প্রকাশিত (ক্লাউড)</option><option value="file">ফাইলে প্রকাশিত</option></select></div>
+          <div class="field"><label for="dbm-q">খুঁজুন</label><input type="text" id="dbm-q" placeholder="শব্দ বা পরীক্ষার নাম"></div>
+        </div>
+        <p class="hint" id="dbm-sum" style="margin-bottom:8px"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <button class="btn sm" id="dbm-selall">তালিকার সব বাছুন</button><button class="btn sm" id="dbm-selnone">বাছাই বাতিল</button>
+          <button class="btn pri" id="dbm-rel">🚀 রিলিজ</button><button class="btn" id="dbm-unrel">↩ প্রত্যাহার</button><button class="btn danger" id="dbm-del">🗑 মুছুন</button>
+          <button class="btn sm" id="dbm-reload" hidden>↻ ক্লাউড থেকে নতুন করে আনুন</button>
+        </div>
+        <p class="hint" id="dbm-nofb" hidden style="margin-bottom:8px">Firebase চালু নেই বলে ক্লাউডে রিলিজ করা যাচ্ছে না। এ অবস্থায় উপরের "questions-db.json নামান" দিয়ে ফাইল নামিয়ে সাইটের ফোল্ডারে আপলোড করলেই সেটাই রিলিজ।</p>
+        <p class="hint" id="dbm-msg" role="status" style="margin-bottom:8px"></p>
+        <datalist id="dbm-chlist"></datalist>
+        <div class="qlist" id="dbm-list"></div>
+        <details style="margin-top:12px"><summary class="hint" style="cursor:pointer">Firestore Rules (একবার বসাতে হবে)</summary>
+          <p class="hint" style="margin:6px 0">রিলিজ করা প্রশ্ন <code>qbank</code> কালেকশনে জমা হয়। Firebase Console → Firestore → Rules-এ আপনার আগের নিয়মের ভেতরে এই অংশ যোগ করুন (অ্যাডমিন ইমেইল বদলে নিন)। এটা না বসালে রিলিজ বা ব্যবহারকারীর লোড দুটোই আটকাবে।</p>
+          <pre style="white-space:pre-wrap;background:var(--surface-2,#f4f4f4);padding:10px;border-radius:8px;font-size:12px;direction:ltr;text-align:left">match /qbank/{id} {
+  allow read: if resource.data.status == 'released'
+              || (request.auth != null &amp;&amp; request.auth.token.email in ['admin@example.com']);
+  allow write: if request.auth != null &amp;&amp; request.auth.token.email in ['admin@example.com'];
+}</pre>
+        </details>
+      </div>
+      <div class="panel" id="adm-sugg" style="margin-top:14px">
+        <div class="results-head" style="margin-bottom:8px"><h2 style="font-size:17px">৫. সাজেশন ডেটা এন্ট্রি</h2></div>
+        <p class="hint" style="margin-bottom:10px">শ্রেণি ও বিষয় অনুযায়ী সাজেশন লিখুন। প্রতি লাইনে একটি পয়েন্ট; লাইন <code># </code> দিয়ে শুরু করলে সেটি অধ্যায়ের শিরোনাম হবে। গণিত <code>$...$</code> দিয়ে লিখুন। রিলিজ না করা পর্যন্ত শুধু আপনি দেখবেন।</p>
+        <div class="grid2">
+          <div class="field"><label for="adm-sg-class">শ্রেণি</label><select id="adm-sg-class"></select></div>
+          <div class="field"><label for="adm-sg-subject">বিষয়</label><select id="adm-sg-subject"></select></div>
+          <div class="field"><label for="adm-sg-exam">পরীক্ষা (ঐচ্ছিক)</label><input type="text" id="adm-sg-exam" placeholder="যেমন: এসএসসি ২০২৭"></div>
+          <div class="field"><label for="adm-sg-title">শিরোনাম</label><input type="text" id="adm-sg-title" placeholder="যেমন: গণিত চূড়ান্ত সাজেশন"></div>
+        </div>
+        <div class="field"><label for="adm-sg-body">সাজেশন</label><textarea id="adm-sg-body" rows="8" placeholder="# অধ্যায় ১: বাস্তব সংখ্যা&#10;সৃজনশীল: ১, ৩, ৫ নং&#10;MCQ: ..."></textarea></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="btn" id="adm-sg-draft" type="button">💾 খসড়া সংরক্ষণ</button><button class="btn pri" id="adm-sg-rel" type="button">🚀 সংরক্ষণ ও রিলিজ</button><button class="btn" id="adm-sg-cancel" type="button" hidden>বাতিল</button></div>
+        <p class="hint" id="adm-sg-msg" role="status"></p>
+        <div id="adm-sg-list" style="margin-top:8px"></div>
+        <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Firestore Rules (সাজেশন ও প্রোফাইল হিস্টোরির জন্য)</summary><pre class="hint" style="white-space:pre-wrap;margin-top:6px">match /suggestions/{id} {
+  allow read: if resource.data.status == 'released'
+              || (request.auth != null &amp;&amp; request.auth.token.email in ['admin@example.com']);
+  allow write: if request.auth != null &amp;&amp; request.auth.token.email in ['admin@example.com'];
+}
+match /users/{uid}/papers/{pid} {
+  allow read, write: if request.auth != null &amp;&amp; request.auth.uid == uid;
+}</pre><p class="hint">'admin@example.com' এর জায়গায় নিজের অ্যাডমিন ইমেইল দিন (আগের qbank নিয়মের মতোই)।</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div class="foot noprint">নমুনা প্রশ্নগুলো উদাহরণ হিসেবে দেওয়া। সরকারি/পাঠ্যবইয়ের সাথে মিলিয়ে নিন, আর নিজের প্রশ্নব্যাংক গড়তে "প্রশ্ন যুক্ত করুন" ব্যবহার করুন। আপনার যুক্ত করা প্রশ্ন এই ব্রাউজারে সংরক্ষিত থাকে।</div>
+<div class="toast" id="toast" role="status"></div>
+<div id="auth" class="modal noprint" hidden>
+  <form class="panel" id="authForm" style="max-width:380px;width:100%;margin:40px auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b id="authTitle" style="font-size:18px">লগইন</b><button type="button" class="btn sm" id="authClose">✕</button></div>
+    <div class="field" id="nameRow" style="margin-bottom:8px" hidden><label for="uname">আপনার নাম</label><input type="text" id="uname" autocomplete="name"></div>
+    <div class="field" style="margin-bottom:8px"><label for="email">ইমেইল</label><input type="text" id="email" inputmode="email" autocomplete="email"></div>
+    <div class="field" style="margin-bottom:8px"><label for="pass">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input type="password" id="pass" autocomplete="current-password"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="authGo">লগইন</button><button type="button" class="btn" id="google">Google দিয়ে প্রবেশ</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm" id="swap">নতুন অ্যাকাউন্ট খুলুন</button><button type="button" class="btn sm" id="forgot">পাসওয়ার্ড ভুলে গেছি</button></div>
+    <p class="hint" id="authMsg" style="margin-top:8px;color:var(--danger)" role="status"></p>
+    <p class="hint" id="authInfo" style="margin-top:6px;font-size:12px"></p>
+  </form>
+</div>
+<div id="pay" class="modal noprint" hidden>
+  <form class="panel" id="payForm" style="max-width:400px;width:100%;margin:30px auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:18px">ডাউনলোডের জন্য পেমেন্ট</b><button type="button" class="btn sm" id="payClose">✕</button></div>
+    <p id="payInfo" class="hint"></p>
+    <div class="payno" id="payNo"></div>
+    <div style="margin-bottom:8px"><button type="button" class="btn sm" id="payCopy">নম্বর কপি করুন</button></div>
+    <div class="field" style="margin-bottom:8px"><label for="pm">কোন মাধ্যমে পাঠালেন</label><select id="pm"><option>বিকাশ</option><option>নগদ</option><option>রকেট</option></select></div>
+    <div class="field" style="margin-bottom:8px"><label for="trx">ট্রানজেকশন আইডি (TrxID)</label><input type="text" id="trx" autocomplete="off" placeholder="যেমন: 9A7B6C5D4E"></div>
+    <div class="field" style="margin-bottom:8px"><label for="sender">যে নম্বর থেকে টাকা পাঠিয়েছেন</label><input type="tel" id="sender" placeholder="01XXXXXXXXX"></div>
+    <button class="btn pri" id="payGo" style="width:100%">জমা দিন</button>
+    <p class="hint" id="payMsg" style="margin-top:8px" role="status"></p>
+  </form>
+</div>
+<script defer src="config.js" onerror="window.__nocfg=1"></script>
+<div id="endmark" hidden></div>
+<script defer src="app.js?v=19" onerror="window.__errs.push('app.js ফাইলটি লোড হয়নি (ফাইল নেই বা নাম ভুল)'); window.__showErr();"></script>
+<script>
+/* autogen: index.html-এর ভেতরেই বসানো; app.js চলার পরে চালু হয় */
+document.addEventListener("DOMContentLoaded", function () {
+var __b = document.createElement("div");
+__b.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:98;background:#14213d;color:#fff;padding:6px 10px;border-radius:8px;font:12px/1.4 sans-serif;max-width:90vw";
+__b.textContent = "অটো জেনারেটর: চালু হচ্ছে...";
+document.body.appendChild(__b);
+setTimeout(function () {
+  var ok = !!document.getElementById("gen-panel"), adm = !!document.getElementById("adm-panel");
+  __b.textContent = ok ? "অটো জেনারেটর: প্যানেল যোগ হয়েছে ✔ (অ্যাডমিনে ঢুকে ওপরে দেখুন)"
+    : "অটো জেনারেটর: প্যানেল যোগ হয়নি ✘ (adm-panel " + (adm ? "আছে" : "নেই") + ")";
+  __b.style.background = ok ? "#0f7b4f" : "#b42318";
+  setTimeout(function () { __b.remove(); }, 15000);
+}, 1500);
+try {
+/* অটো প্রশ্ন জেনারেটর: অ্যাডমিন প্যানেলে যোগ হয়।
+   অধ্যায় ধরে MCQ ও CQ তৈরি করে ডেটাবেসে (ক্লাউডে রিলিজ বা খসড়ায়) জমা করে।
+   app.js-এর ফাংশনগুলোই ব্যবহার করে; app.js বদলাতে হয় না। */
+(function () {
+  "use strict";
+  const L = "কখগঘ";
+  const BN_DIG = "০১২৩৪৫৬৭৮৯";
+  const bn = n => String(n).replace(/\d/g, d => BN_DIG[d]);
+
+  // স্মৃতি থেকে লেখা অধ্যায়ের তালিকা। বইয়ের সূচিপত্রের সাথে মিলিয়ে বদলে নিন।
+  const DEFAULT_CH = {
+    "পদার্থবিজ্ঞান (Physics)": ["ভৌত রাশি ও পরিমাপ", "গতি", "বল", "কাজ, ক্ষমতা ও শক্তি", "পদার্থের অবস্থা ও চাপ",
+      "বস্তুর ওপর তাপের প্রভাব", "তরঙ্গ ও শব্দ", "আলোর প্রতিফলন", "আলোর প্রতিসরণ", "স্থির তড়িৎ", "চল তড়িৎ",
+      "তড়িতের চৌম্বক ক্রিয়া", "আধুনিক পদার্থবিজ্ঞান ও ইলেকট্রনিক্স", "জীবন বাঁচাতে পদার্থবিজ্ঞান"],
+    "রসায়ন (Chemistry)": ["রসায়নের ধারণা", "পদার্থের অবস্থা", "পদার্থের গঠন", "পর্যায় সারণি", "রাসায়নিক বন্ধন",
+      "মোলের ধারণা ও রাসায়নিক গণনা", "রাসায়নিক বিক্রিয়া", "রসায়ন ও শক্তি", "এসিড-ক্ষার সমতা",
+      "খনিজ সম্পদ: ধাতু-অধাতু", "খনিজ সম্পদ: জীবাশ্ম", "আমাদের জীবনে রসায়ন"]
+  };
+
+  // তৈরির ক্রম: নবম-দশম (বিজ্ঞান → ব্যবসায় শিক্ষা → মানবিক → বাকি), তারপর ৮ম, ৭ম, ৬ষ্ঠ, ৫ম
+  const CLASS_ORDER = ["৯ম-১০ম শ্রেণি (SSC)", "৮ম শ্রেণি", "৭ম শ্রেণি", "৬ষ্ঠ শ্রেণি", "৫ম শ্রেণি"];
+  const SSC_FIRST = ["পদার্থবিজ্ঞান (Physics)", "রসায়ন (Chemistry)", "জীববিজ্ঞান (Biology)", "উচ্চতর গণিত (Higher Math)",
+    "হিসাববিজ্ঞান (Accounting)", "ফিন্যান্স ও ব্যাংকিং", "ব্যবসায় উদ্যোগ",
+    "বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা", "ভূগোল ও পরিবেশ", "পৌরনীতি ও নাগরিকতা", "অর্থনীতি (Economics)"];
+  const MCQ_PER_CALL = 30, CQ_PER_CALL = 10;
+  const CH_KEY = "qb_gen_chapters_v1", TP_KEY = "qb_gen_topics_v1";
+
+  // ---------------------------------------------------------- প্রম্পট
+  function buildPrompt(o, kind, n, existing, topics) {
+    const head = "তুমি বাংলাদেশের NCTB পাঠ্যক্রমের একজন অভিজ্ঞ প্রশ্নপ্রণেতা।\n" +
+      `শ্রেণি: ${o.cls}\nবিষয়: ${o.sub}\nঅধ্যায়: ${o.ch}\n`;
+    const ex = existing.length
+      ? "এই প্রশ্নগুলো আগেই আছে, এগুলোর মতো বা কাছাকাছি কিছু করবে না:\n" + existing.slice(-40).map(s => "- " + s.slice(0, 50)).join("\n") + "\n"
+      : "";
+    const tp = topics && topics.length ? "এই ব্যাচে এই উপবিষয়গুলো থেকে ভিন্ন ভিন্ন ধারণার প্রশ্ন করো: " + topics.join("; ") + "\n" : "";
+    const div = "প্রতিটি প্রশ্ন নিজেদের মধ্যে এবং আগের প্রশ্ন থেকে অর্থে ও শব্দে স্পষ্টভাবে আলাদা হবে; একই ধাঁচের বাক্য, একই সংখ্যা বা একই অপশন-সেট বারবার ব্যবহার করবে না।\n";
+    const math = "গাণিতিক সূত্র বা সংখ্যা থাকলে LaTeX আকারে $...$ এর ভেতরে লেখো (যেমন $\\\\frac{a}{b}$); JSON-এ ব্যাকস্ল্যাশ দ্বিগুণ করবে।\n";
+    if (kind === "mcq") {
+      return head + `এই অধ্যায় থেকে ${n}টি নতুন বহুনির্বাচনি প্রশ্ন (MCQ) তৈরি করো।\n` +
+        "নিয়ম: তথ্য নির্ভুল হবে; জ্ঞান, অনুধাবন ও প্রয়োগ স্তর মিশিয়ে করো; চারটি অপশন ভিন্ন ও যুক্তিসংগত হবে; " +
+        "সঠিক উত্তর ক, খ, গ, ঘ-তে সমানভাবে ছড়িয়ে দাও; গাণিতিক প্রশ্নের উত্তর নিজে যাচাই করো। অপশনে ক/খ/গ/ঘ লিখো না।\n" +
+        math + div + tp + ex +
+        'শুধু JSON দাও, অন্য কিছু নয়: {"questions":[{"q":"...","opts":["...","...","...","..."],"ans":"খ"}]}';
+    }
+    const ans = o.withAns ? ',"ans":["ক-এর উত্তর","খ-এর উত্তর","গ-এর উত্তর","ঘ-এর উত্তর"]' : "";
+    return head + `এই অধ্যায় থেকে ${n}টি নতুন সৃজনশীল প্রশ্ন (CQ) তৈরি করো।\n` +
+      "প্রতিটিতে একটি নতুন উদ্দীপক (stem) এবং ঠিক চারটি অংশ (subs): ক-জ্ঞানমূলক, খ-অনুধাবনমূলক, গ-প্রয়োগমূলক, " +
+      "ঘ-উচ্চতর দক্ষতামূলক। অংশের লেখায় ক/খ/গ/ঘ লিখো না। গাণিতিক হলে সংখ্যা সহজ ও নির্ভুল রাখো। উদ্দীপক বৈচিত্র্যময় হবে।\n" +
+      (o.withAns ? "প্রতিটি অংশের সংক্ষিপ্ত নির্ভুল উত্তর ans-এ দাও।\n" : "") + math + div + tp + ex +
+      'শুধু JSON দাও, অন্য কিছু নয়: {"questions":[{"stem":"...","subs":[{"text":"..."},{"text":"..."},{"text":"..."},{"text":"..."}]' + ans + "}]}";
+  }
+
+  // ---------------------------------------------------------- রূপান্তর
+  const clean = s => String(s == null ? "" : s).replace(/^\s*\(?[কখগঘ]\)?[.)।:]\s*/, "").trim();
+
+  function mkMcq(r, o) {
+    if (!r || typeof r !== "object") return null;
+    const q = String(r.q || r.question || "").trim();
+    const opts = (r.opts || r.options || []).map(clean).filter(Boolean);
+    let a = String(r.ans || r.answer || "").trim().charAt(0);
+    a = ({ a: "ক", b: "খ", c: "গ", d: "ঘ", A: "ক", B: "খ", C: "গ", D: "ঘ" })[a] || a;
+    if (!q || opts.length !== 4 || new Set(opts).size < 4 || L.indexOf(a) < 0) return null;
+    return normItem({
+      className: o.cls, subject: o.sub, chapter: o.ch, type: "mcq", marks: "১",
+      data: { q, opts: opts.map((t, i) => L[i] + ". " + t), ans: a }
+    });
+  }
+
+  function mkCq(r, o) {
+    if (!r || typeof r !== "object") return null;
+    const stem = String(r.stem || "").trim();
+    const subs = (r.subs || []).slice(0, 4);
+    if (!stem || subs.length !== 4 || subs.some(s => !s || !clean(s.text || s))) return null;
+    const marks = ["১", "২", "৩", "৪"];
+    const data = {
+      stem, mainMarks: "",
+      subs: subs.map((s, i) => ({ label: L[i] + ".", text: clean(s.text || s), marks: marks[i] }))
+    };
+    if (o.withAns && Array.isArray(r.ans) && r.ans.length === 4 && r.ans.every(x => String(x).trim()))
+      data.ans = r.ans.map((x, i) => L[i] + ". " + clean(x)).join(" ");
+    return normItem({ className: o.cls, subject: o.sub, chapter: o.ch, type: "cq", marks: "", data });
+  }
+
+  // ---------------------------------------------------------- মিল যাচাই (char-trigram Jaccard)
+  // app.js-এর fpOf/tris/jaccard ব্যবহার করে। MCQ-তে প্রশ্ন ও অপশন, CQ-তে উদ্দীপক ও চার অংশ মিলিয়ে দেখা হয়।
+  const triCache = new WeakMap();
+  function triOf(it) {
+    let t = triCache.get(it);
+    if (!t) { t = tris(fpOf(it).full); triCache.set(it, t); }
+    return t;
+  }
+  function makePool(cls, sub) {
+    return (IC().csDb.get(cls + "||" + sub) || []).map(x => ({ type: x.type, tri: triOf(x) }));
+  }
+  function tooSimilar(pool, it, thr) {
+    const t = triOf(it);
+    for (const p of pool) {
+      if (p.type !== it.type) continue;
+      const a = t.size, b = p.tri.size;
+      if (!a || !b || Math.min(a, b) / Math.max(a, b) <= thr) continue;   // Jaccard ≤ ছোট/বড়, তাই দ্রুত বাদ
+      if (jaccard(t, p.tri) > thr) return true;
+    }
+    return false;
+  }
+
+  try { globalThis.__qbGen = { buildPrompt, mkMcq, mkCq, tooSimilar }; } catch (e) { /* ignore */ }
+
+  // ---------------------------------------------------------- UI (শুধু ব্রাউজারে)
+  if (typeof document === "undefined") return;
+  const ownWrap = Array.from(document.querySelectorAll("#adm-panel .addwrap")).find(x => !x.closest("#adm-ai-host"));
+  const host = (ownWrap && (ownWrap.querySelector(":scope > div") || ownWrap)) || document.getElementById("adm-panel");
+  if (!host) {
+    try { window.__errs && window.__errs.push("autogen.js: অ্যাডমিন প্যানেল (#adm-panel) পাওয়া যায়নি, index.html সঠিক সংস্করণের কিনা দেখুন"); window.__showErr && window.__showErr(); } catch (e) { /* ignore */ }
+    return;
+  }
+  if (document.getElementById("gen-panel")) return;
+  const $ = id => document.getElementById(id);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  let running = false, stopFlag = false;
+  // app.js থেকে যেসব নাম লাগে (না থাকলে শুরুতেই পরিষ্কার বার্তা দেওয়া হবে)
+  const REQUIRED = ["normItem", "IC", "tris", "fpOf", "jaccard", "aiCall", "aiExtractList", "firebaseAI", "relApply",
+    "dbmPersistLocal", "itemsBump", "nextSeq", "DB_CLASSES_ALL", "CURRICULUM_DATA", "chaptersFor", "cloudLoad",
+    "escapeHtml", "toast", "renderAdminStats", "dbmRender", "AI_DEFAULT_MODEL", "CFG", "store"];
+
+  host.insertAdjacentHTML("afterbegin", `
+  <div class="panel" id="gen-panel">
+    <div class="lbl" style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px">🤖 অটো প্রশ্ন জেনারেটর (সংস্করণ ৩) — অধ্যায় ধরে MCQ + CQ</div>
+    <p class="hint" style="margin-bottom:8px">শ্রেণি, বিষয় ও অধ্যায় লিখে শুরু চাপলে প্রশ্ন নিজে নিজে তৈরি হয়ে প্রতি ব্যাচ শেষে খসড়ায় জমা হতে থাকবে। "সব শ্রেণি" বেছে শুরু চাপলে নবম-দশম (বিজ্ঞান → ব্যবসায় শিক্ষা → মানবিক), তারপর ৮ম, ৭ম, ৬ষ্ঠ, ৫ম শ্রেণির সব বিষয় একে একে চলবে। অধ্যায়ের তালিকা AI নিজে তৈরি করে সংরক্ষণ করে রাখে। ট্যাব খোলা রাখুন। থামলে বা দৈনিক লিমিট শেষ হলে পরে আবার চালালে যেখানে থেমেছিল সেখান থেকে চলবে। AI কী ও মডেল "AI সাজেস্ট" পাতা থেকে নেওয়া হয়; কী না থাকলে লগইন করা Firebase AI।</p>
+    <div class="grid2" style="margin-bottom:8px">
+      <div class="field"><label for="gen-scope">কী তৈরি হবে</label><select id="gen-scope">
+        <option value="ch">শুধু নিচে লেখা অধ্যায় (শ্রেণি → বিষয় → অধ্যায়)</option>
+        <option value="one">নিচে বাছা বিষয়ের সব অধ্যায়</option>
+        <option value="class">নিচে বাছা শ্রেণির সব বিষয়</option>
+        <option value="all">সব শ্রেণি, সব বিষয় (৯ম-১০ম, ৮ম, ৭ম, ৬ষ্ঠ, ৫ম)</option></select></div>
+      <div class="field"><label for="gen-class">শ্রেণি</label><select id="gen-class"></select></div>
+      <div class="field"><label for="gen-subject">বিষয়</label><select id="gen-subject"></select></div>
+      <div class="field"><label for="gen-nm">প্রতি অধ্যায়ে MCQ</label><input type="number" id="gen-nm" value="50" min="0" max="300"></div>
+      <div class="field"><label for="gen-nc">প্রতি অধ্যায়ে CQ</label><input type="number" id="gen-nc" value="50" min="0" max="300"></div>
+      <div class="field"><label for="gen-sim">সর্বোচ্চ মিল (%): এর বেশি মিললে প্রশ্ন বাদ</label><input type="number" id="gen-sim" value="50" min="10" max="95"></div>
+      <div class="field"><label for="gen-delay">প্রতি কলের মাঝে বিরতি (সেকেন্ড)</label><input type="number" id="gen-delay" value="1" min="0" max="60"></div>
+    </div>
+    <div class="field"><label for="gen-ch">অধ্যায় (লিখুন বা তালিকা থেকে বাছুন; নাম বা শুধু নম্বর, যেমন: গতি বা ২। একাধিক হলে কমা দিয়ে)</label>
+      <input type="text" id="gen-ch" list="gen-ch-list" placeholder="যেমন: গতি"><datalist id="gen-ch-list"></datalist></div>
+    <div class="field" style="margin-top:8px"><label for="gen-chs">অধ্যায়ের তালিকা ("সব অধ্যায়" মোডে এটাই ব্যবহার হবে; প্রতি লাইনে একটি)। বইয়ের সূচিপত্রের সাথে মিলিয়ে নিন</label>
+      <textarea id="gen-chs" rows="7" placeholder="ভৌত রাশি ও পরিমাপ&#10;গতি&#10;বল"></textarea></div>
+    <label style="display:block;margin:8px 0"><input type="checkbox" id="gen-rel"> সরাসরি রিলিজ করুন (ব্যবহারকারীরা দেখতে পাবে)। বন্ধ থাকলে প্রতিটি ব্যাচ তৈরি হওয়ামাত্র খসড়ায় জমা হয় (শুধু আপনি দেখেন)। ডেটাবেস ম্যানেজার থেকে দেখে পরে রিলিজ করুন</label>
+    <label style="display:block;margin:8px 0"><input type="checkbox" id="gen-ans"> CQ-এর উত্তরসংকেতও তৈরি করুন (সময় ও খরচ বাড়ে)</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="gen-go" type="button">▶ শুরু করুন</button><button class="btn" id="gen-stop" type="button" disabled>■ থামান</button></div>
+    <div id="gen-log" class="hint" style="white-space:pre-wrap;max-height:280px;overflow:auto;margin-top:8px;font-family:monospace;font-size:12px"></div>
+  </div>`);
+
+  function log(t) {
+    const el = $("gen-log");
+    el.textContent += t + "\n";
+    const lines = el.textContent.split("\n");
+    if (lines.length > 300) el.textContent = lines.slice(-300).join("\n");
+    el.scrollTop = el.scrollHeight;
+  }
+
+  const fmtCh = (list) => list.map((s, i) => /^অধ্যায়/.test(s) ? s : `অধ্যায় ${bn(i + 1)}: ${s}`);
+  const cacheGet = (key, k) => { try { return (store.get(key, {}) || {})[k]; } catch (e) { return undefined; } };
+  const cacheSet = (key, k, v) => { try { const m = store.get(key, {}) || {}; m[k] = v; store.set(key, m); } catch (e) { /* ignore */ } };
+
+  function fillClasses() {
+    const cs = DB_CLASSES_ALL();
+    const sel = $("gen-class");
+    sel.innerHTML = cs.map(c => `<option>${escapeHtml(c)}</option>`).join("");
+    const i = cs.findIndex(c => /SSC/.test(c));
+    if (i >= 0) sel.selectedIndex = i;
+    fillSubjects();
+  }
+  function fillSubjects() {
+    const subs = CURRICULUM_DATA[$("gen-class").value] || [];
+    $("gen-subject").innerHTML = subs.map(s => `<option>${escapeHtml(s)}</option>`).join("");
+    fillChapters();
+  }
+  function fillChapters() {
+    const cls = $("gen-class").value, sub = $("gen-subject").value;
+    let list = cacheGet(CH_KEY, cls + "|" + sub);
+    if (!Array.isArray(list) || !list.length) {
+      list = [];
+      if (/SSC/.test(cls) && DEFAULT_CH[sub]) list = fmtCh(DEFAULT_CH[sub]);
+      else { try { list = chaptersFor(cls, sub).slice(); } catch (e) { /* ignore */ } }
+    }
+    $("gen-chs").value = list.join("\n");
+    $("gen-ch-list").innerHTML = list.map(c => `<option value="${escapeHtml(c)}">`).join("");
+  }
+  $("gen-class").addEventListener("change", fillSubjects);
+  $("gen-subject").addEventListener("change", fillChapters);
+  fillClasses();
+
+
+  // ব্যবহারকারীর লেখা অধ্যায় (নাম বা নম্বর) → তালিকার পূর্ণ নাম ("অধ্যায় ২: গতি")
+  const stripCh = t => String(t).replace(/^\s*অধ্যায়\s*[0-9০-৯]+\s*[:：.\-–—]?\s*/, "").trim();
+  const toInt = t => parseInt(String(t).replace(/[০-৯]/g, d => BN_DIG.indexOf(d)), 10);
+  function knownChapters(cls, sub) {
+    let list = cacheGet(CH_KEY, cls + "|" + sub);
+    if (Array.isArray(list) && list.length) return list;
+    list = [];
+    if (/SSC/.test(cls) && DEFAULT_CH[sub]) list = fmtCh(DEFAULT_CH[sub]);
+    else { try { list = chaptersFor(cls, sub).slice(); } catch (e) { /* ignore */ } }
+    return list;
+  }
+  function resolveChapters(cls, sub, typed) {
+    const list = knownChapters(cls, sub);
+    return String(typed || "").split(/[,\n،]/).map(x => x.trim()).filter(Boolean).map(x => {
+      if (/^[0-9০-৯]+$/.test(x) && list[toInt(x) - 1]) return list[toInt(x) - 1];
+      const t = stripCh(x);
+      return list.find(c => c === x) || list.find(c => stripCh(c) === t) ||
+        (t.length > 1 && list.find(c => stripCh(c).includes(t))) || x;
+    });
+  }
+
+  // ---------------------------------------------------------- AI কল
+  const isFatal = e => !!(e && (e.quota || /কী নেই|লগইন করুন|API key|unauthor|invalid x-api-key|permission/i.test(String(e.message || e))));
+
+  async function ask(promptText) {
+    const provider = ($("ai-provider") && $("ai-provider").value) || "gemini";
+    const key = ($("ai-key") && $("ai-key").value.trim()) || "";
+    const model = ($("ai-model") && $("ai-model").value.trim()) || AI_DEFAULT_MODEL[provider];
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        if (key) return await aiCall(provider, key, model, promptText, false);
+        if (!CFG.firebase) throw new Error("AI কী নেই। \"AI সাজেস্ট\" পাতায় কী দিন, বা Firebase চালু করুন।");
+        await fbReady;
+        if (!fb || !fbUser) throw new Error("Firebase AI-র জন্য লগইন করুন।");
+        return await firebaseAI(promptText);
+      } catch (e) {
+        const m = String(e && e.message || e);
+        if (/কী নেই|লগইন করুন|API key|unauthor|invalid x-api-key|permission/i.test(m)) throw e;
+        if (attempt === 3) {
+          if (/quota|rate|429|exhaust|overload|RESOURCE/i.test(m)) { const q = new Error("API-র লিমিট শেষ: " + m.slice(0, 100)); q.quota = true; throw q; }
+          throw e;
+        }
+        const w = 15 * (attempt + 1);
+        log(`   ! AI ত্রুটি (${m.slice(0, 80)}); ${w}s পরে আবার...`);
+        await sleep(w * 1000);
+      }
+    }
+  }
+
+  function jsonObj(text) {
+    let t = String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+    try { return JSON.parse(t); } catch (e) { /* ignore */ }
+    const a = t.indexOf("{"), b = t.lastIndexOf("}");
+    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { /* ignore */ } }
+    return null;
+  }
+
+  // বিষয়ের অধ্যায় তালিকা: সংরক্ষিত → ডিফল্ট (SSC পদার্থ/রসায়ন) → AI থেকে
+  async function getChapters(cls, sub) {
+    const k = cls + "|" + sub;
+    const c = cacheGet(CH_KEY, k);
+    if (Array.isArray(c) && c.length) return c;
+    let list;
+    if (/SSC/.test(cls) && DEFAULT_CH[sub]) list = fmtCh(DEFAULT_CH[sub]);
+    else {
+      log(`   অধ্যায়ের তালিকা তৈরি হচ্ছে: ${cls} | ${sub}`);
+      const o = jsonObj(await ask(
+        `বাংলাদেশের NCTB পাঠ্যক্রমের ${cls}-এর "${sub}" পাঠ্যবইয়ের অধ্যায়ের (বা ইউনিটের/পাঠের) তালিকা ক্রমানুসারে দাও। ` +
+        "শুধু নামগুলো, নম্বর ছাড়া। নিশ্চিত না হলে সবচেয়ে সম্ভাব্য তালিকা দাও। " +
+        'শুধু JSON দাও: {"chapters":["...","..."]}'));
+      const arr = o && Array.isArray(o.chapters) ? o.chapters.map(s => String(s).trim()).filter(Boolean) : [];
+      if (arr.length < 2 || arr.length > 40) throw new Error("অধ্যায়ের তালিকা পাওয়া যায়নি");
+      list = fmtCh(arr);
+    }
+    cacheSet(CH_KEY, k, list);
+    log("   তালিকা: " + list.join(" | "));
+    return list;
+  }
+
+  async function getTopics(o) {
+    const k = o.cls + "|" + o.sub + "|" + o.ch;
+    const c = cacheGet(TP_KEY, k);
+    if (Array.isArray(c) && c.length) return c;
+    const out = jsonObj(await ask(
+      `বাংলাদেশের NCTB পাঠ্যক্রমের ${o.cls}-এর "${o.sub}" বইয়ের "${o.ch}" অধ্যায়ের ১২ থেকে 16টি আলাদা উপবিষয় (টপিক) ছোট নামে তালিকা করো। ` +
+      'শুধু JSON দাও: {"topics":["...","..."]}'));
+    const arr = out && Array.isArray(out.topics) ? out.topics.map(s => String(s).trim()).filter(Boolean).slice(0, 20) : [];
+    if (arr.length) cacheSet(TP_KEY, k, arr);
+    return arr;
+  }
+
+  // ---------------------------------------------------------- একটি বিষয়ের কাজ
+  // একটি ব্যাচ খসড়ায় (বা ক্লাউডে) সঙ্গে সঙ্গে জমা করে। সফল হলে true
+  async function flush(items, cfg) {
+    if (!items.length) return true;
+    try {
+      if (cfg.release) {
+        items.forEach(x => { x.rel = true; });
+        await relApply([], items, (n, t) => log(`   ☁ ক্লাউডে লেখা: ${bn(n)}/${bn(t)}`));
+      } else {
+        dbmPersistLocal([], items);
+      }
+      try { renderAdminStats(); dbmRender(); } catch (e) { /* ignore */ }
+      return true;
+    } catch (e) {
+      const m = e && e.code === "permission-denied" ? "Firestore Rules-এ অ্যাডমিনের লেখার অনুমতি দিন"
+        : (/quota/i.test(String(e && (e.name || e.message))) ? "ব্রাউজারের জায়গা ভরে গেছে। ডেটাবেস ম্যানেজার থেকে খসড়া রিলিজ করে বা মুছে জায়গা করুন" : (e && e.message || e));
+      log("   ! জমা ব্যর্থ: " + m);
+      if (cfg.release) {
+        try { items.forEach(x => { x.rel = false; }); dbmPersistLocal([], items); log("   ↳ প্রশ্নগুলো খসড়ায় রাখা হয়েছে"); } catch (e2) { /* ignore */ }
+      }
+      return false;
+    }
+  }
+
+  async function doSubject(cls, sub, chapters, cfg) {
+    if (CFG.firebase) { try { await cloudLoad(cls, sub); } catch (e) { log("ক্লাউড থেকে বর্তমান প্রশ্ন আনা যায়নি: " + (e.message || e)); } }
+    itemsBump();
+    const pool = makePool(cls, sub);   // এই শ্রেণি-বিষয়ের সব আগের প্রশ্ন (সব অধ্যায়)
+
+    for (const ch of chapters) {
+      if (stopFlag) return;
+      const o = { cls, sub, ch, withAns: cfg.withAns };
+      const have = t => (IC().csDb.get(cls + "||" + sub) || []).filter(x => x.chapter === ch && x.type === t);
+      let saved = 0;
+      let topics = null;
+      log(`\n▶ ${sub} | ${ch}`);
+
+      if (topics === null && (have("mcq").length < cfg.nM || have("cq").length < cfg.nC)) {
+        try { topics = await getTopics(o); }
+        catch (e) { if (isFatal(e)) { log("   ! " + (e.message || e)); stopFlag = true; return; } topics = []; }
+      }
+      if (topics === null) topics = [];
+
+      const runKind = async kind => {
+        const target = kind === "mcq" ? cfg.nM : cfg.nC;
+        const per = kind === "mcq" ? MCQ_PER_CALL : CQ_PER_CALL;
+        const texts = have(kind).map(x => x.question);
+        let got = have(kind).length, fails = 0, batchNo = 0, rej = 0;
+        if (got >= target) { log(`   ${kind.toUpperCase()}: আগেই ${bn(got)}টি আছে, এড়িয়ে যাওয়া হলো`); return; }
+
+        while (got < target && !stopFlag && fails < 6) {
+          const n = Math.min(per, target - got);
+          const tp = topics.length ? [0, 1, 2].map(j => topics[(batchNo * 3 + j) % topics.length]) : [];
+          batchNo++;
+          let items = [];
+          try {
+            items = aiExtractList(await ask(buildPrompt(o, kind, n, texts, tp)));
+          } catch (e) {
+            log(`   ! ${kind.toUpperCase()} ব্যর্থ: ${e.message || e}`);
+            if (isFatal(e)) { stopFlag = true; break; }
+            fails++; continue;
+          }
+          const batch = [];
+          items.forEach(r => {
+            if (got + batch.length >= target) return;
+            const it = kind === "mcq" ? mkMcq(r, o) : mkCq(r, o);
+            if (!it) return;
+            if (tooSimilar(pool, it, cfg.thr)) { rej++; return; }
+            it.src = "db"; it.seq = nextSeq();
+            pool.push({ type: it.type, tri: triOf(it) });
+            batch.push(it); texts.push(it.question);
+          });
+          if (batch.length) {
+            if (!(await flush(batch, cfg))) { stopFlag = true; break; }   // প্রতি ব্যাচ শেষেই জমা
+            got += batch.length; saved += batch.length;
+          }
+          fails = batch.length ? 0 : fails + 1;
+          log(batch.length ? `   ${kind.toUpperCase()}: ${bn(got)}/${bn(target)} (+${bn(batch.length)}) ${cfg.release ? "রিলিজ হয়েছে" : "খসড়ায় জমা হয়েছে"}`
+            : `   ${kind.toUpperCase()}: এই ব্যাচে নতুন প্রশ্ন মেলেনি (${bn(items.length)}টি এসেছিল, সব বাদ)`);
+          if (cfg.delay) await sleep(cfg.delay);
+        }
+        if (rej) log(`   (${bn(rej)}টি ${bn(Math.round(cfg.thr * 100))}%-এর বেশি মিলে যাওয়ায় বাদ দেওয়া হয়েছে)`);
+      };
+      await Promise.all(["mcq", "cq"].map(runKind));   // MCQ ও CQ একসাথে চলে, সময় প্রায় অর্ধেক
+
+      if (saved) log(`   ✔ এই অধ্যায়ে নতুন ${bn(saved)}টি প্রশ্ন ${cfg.release ? "রিলিজ হয়েছে" : "খসড়ায় জমা হয়েছে"}`);
+      else if (!stopFlag) log("   নতুন প্রশ্ন যোগ হয়নি (আগেই পূর্ণ বা সব ব্যর্থ)।");
+    }
+  }
+
+  // ---------------------------------------------------------- কাতার ও মূল চালক
+  function buildQueue(scope) {
+    const cls = $("gen-class").value, sub = $("gen-subject").value;
+    if (scope === "one" || scope === "ch") return [[cls, sub]];
+    const classes = scope === "class" ? [cls] : CLASS_ORDER.filter(c => CURRICULUM_DATA[c]);
+    const q = [];
+    classes.forEach(c => {
+      let subs = (CURRICULUM_DATA[c] || []).map((s, i) => ({ s, i }));
+      if (/SSC/.test(c)) {
+        const r = s => { const k = SSC_FIRST.indexOf(s); return k < 0 ? 100 : k; };
+        subs.sort((a, b) => r(a.s) - r(b.s) || a.i - b.i);
+      }
+      subs.forEach(x => q.push([c, x.s]));
+    });
+    return q;
+  }
+
+  async function run() {
+    if (running) return;
+    if (!isAdmin) { toast("অ্যাডমিন হিসেবে ঢুকুন"); return; }
+    const scope = $("gen-scope").value;
+    const missing = REQUIRED.filter(n => { try { return typeof (0, eval)(n) === "undefined"; } catch (e) { return e instanceof ReferenceError; } });
+    if (missing.length) { log("! app.js-এ এই ফাংশন/ভেরিয়েবল পাওয়া যায়নি: " + missing.join(", ") + "\n  app.js ও autogen.js একই সংস্করণের কিনা দেখুন।"); return; }
+    const cfg = {
+      nM: Math.max(0, parseInt($("gen-nm").value, 10) || 0),
+      nC: Math.max(0, parseInt($("gen-nc").value, 10) || 0),
+      thr: Math.min(0.95, Math.max(0.1, (parseFloat($("gen-sim").value) || 50) / 100)),
+      delay: Math.max(0, parseFloat($("gen-delay").value) || 0) * 1000,
+      release: $("gen-rel").checked,
+      withAns: $("gen-ans").checked
+    };
+    if (cfg.release && !CFG.firebase) { log("রিলিজের জন্য config.js-এ Firebase দরকার। রিলিজ বন্ধ করে খসড়ায় রাখুন।"); return; }
+    const queue = buildQueue(scope);
+
+    running = true; stopFlag = false;
+    $("gen-go").disabled = true; $("gen-stop").disabled = false;
+    window.onbeforeunload = () => "জেনারেটর চলছে। বন্ধ করবেন?";
+    log(`\n== শুরু: ${bn(queue.length)}টি বিষয় ==`);
+
+    try {
+      for (let qi = 0; qi < queue.length && !stopFlag; qi++) {
+        const [cls, sub] = queue[qi];
+        log(`\n######## ${bn(qi + 1)}/${bn(queue.length)} ${cls} | ${sub} ########`);
+        let chapters;
+        if (scope === "ch") {
+          chapters = resolveChapters(cls, sub, $("gen-ch").value);
+          if (!chapters.length) { log("   ! অধ্যায় লিখুন (বা তালিকা থেকে বাছুন)।"); stopFlag = true; break; }
+          log("   অধ্যায়: " + chapters.join(" | "));
+        } else if (scope === "one") {
+          chapters = fmtCh($("gen-chs").value.split("\n").map(s => s.trim()).filter(Boolean));
+          if (chapters.length) cacheSet(CH_KEY, cls + "|" + sub, chapters);
+        } else {
+          try { chapters = await getChapters(cls, sub); }
+          catch (e) {
+            log("   ! " + (e.message || e));
+            if (isFatal(e)) { stopFlag = true; break; }
+            continue;
+          }
+        }
+        if (!chapters.length) { log("   অধ্যায়ের তালিকা খালি।"); continue; }
+        await doSubject(cls, sub, chapters, cfg);
+      }
+      log(stopFlag ? "\nথামানো হয়েছে। আবার চালালে যেখানে থেমেছিল সেখান থেকে চলবে।" : "\n✅ সব শেষ।");
+    } catch (e) {
+      log("ত্রুটি: " + (e.message || e));
+    } finally {
+      running = false; window.onbeforeunload = null;
+      $("gen-go").disabled = false; $("gen-stop").disabled = true;
+    }
+  }
+
+  $("gen-go").addEventListener("click", run);
+  $("gen-stop").addEventListener("click", () => { stopFlag = true; log("থামানো হচ্ছে (বর্তমান কল শেষ হলে)..."); });
+  // ---------------------------------------------------------- AI সাজেস্ট: অ্যাডমিন পাতাতেও, তৈরি প্রশ্ন নিজে নিজে ডেটাবেসের খসড়ায়
+  (function mountAiSuggest() {
+    const aiView = document.getElementById("view-ai");
+    const aiHost = document.getElementById("adm-ai-host");
+    if (!aiView || !aiHost) return;
+    const wrap = Array.from(aiView.children).find(c => c.classList.contains("addwrap"));
+    if (!wrap) return;
+
+    // অ্যাডমিন পাতায় ব্যক্তিগত ব্যাংক/প্রশ্নপত্রের বাটন লুকানো; প্রশ্ন যায় ডেটাবেসের খসড়ায়
+    const css = document.createElement("style");
+    css.textContent = "#adm-ai-host [data-take],#adm-ai-host [data-keep],#adm-ai-host [data-edit],#adm-ai-host #ai-takeall{display:none!important}" +
+      "#adm-ai-host .ai-saved{background:var(--ok-soft);color:var(--ok);font-weight:700}";
+    document.head.appendChild(css);
+
+    const note = document.createElement("div");
+    note.className = "hint";
+    note.style.cssText = "margin:0 0 10px;padding:9px 12px;background:var(--ok-soft);border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap";
+    note.innerHTML = '<span>✦ এখানে AI-র বানানো প্রশ্ন নিজে নিজেই <b>ডেটাবেসের খসড়ায়</b> জমা হয় (শুধু আপনি দেখেন)। দেখে ঠিক করে ডেটাবেস ম্যানেজার থেকে রিলিজ করুন।</span>' +
+      '<button type="button" class="btn sm" id="ai-godbm">🗄 ডেটাবেস ম্যানেজার</button>';
+    aiHost.insertBefore(note, aiHost.firstChild);
+    document.getElementById("ai-godbm").addEventListener("click", () => { try { admGo("dbm"); } catch (e) { /* ignore */ } });
+
+    // জমা না হওয়া প্রশ্ন হাতে জমা দেওয়ার বাটন (স্বয়ংক্রিয় জমা ব্যর্থ হলে বা আগে বানানো প্রশ্নের জন্য)
+    const takeAll = document.getElementById("ai-takeall");
+    let todb = document.getElementById("ai-todb");
+    if (takeAll && !todb) {
+      todb = document.createElement("button");
+      todb.className = "btn pri"; todb.id = "ai-todb"; todb.type = "button";
+      todb.hidden = true;
+      todb.textContent = "⬇ জমা না হওয়া প্রশ্নগুলো খসড়ায় রাখুন";
+      takeAll.parentNode.insertBefore(todb, takeAll);
+      todb.addEventListener("click", () => saveAiToDraft());
+    }
+
+    const saved = new WeakSet(), skipped = new WeakSet();
+    let saving = false, suppress = false;
+    const pending = () => aiRes.filter(it => !saved.has(it) && !skipped.has(it));
+    function inAdminView() { const v = document.getElementById("view-admin"); return !!v && !v.hidden; }
+
+    // কার্ডে চিহ্ন বসানো
+    function decorate() {
+      document.querySelectorAll("#ai-results .qcard").forEach((card, i) => {
+        const it = aiRes[i]; if (!it) return;
+        const meta = card.querySelector(".meta");
+        if (meta && !meta.querySelector(".ai-saved, .ai-skip")) {
+          const sp = document.createElement("span");
+          if (saved.has(it)) { sp.className = "tag ai-saved"; sp.textContent = "✔ ডেটাবেসে খসড়া"; meta.appendChild(sp); }
+          else if (skipped.has(it)) { sp.className = "tag dupn ai-skip"; sp.textContent = "আগের প্রশ্নের সাথে মিল, জমা হয়নি"; meta.appendChild(sp); }
+        }
+        const dr = card.querySelector("[data-drop]"); if (dr) dr.textContent = "তালিকা থেকে সরান";
+      });
+      if (todb) todb.hidden = !inAdminView() || !pending().length;
+    }
+    function renderQuiet() { suppress = true; try { aiRenderResults(); } finally { suppress = false; } }
+
+    async function saveAiToDraft() {
+      if (saving) return;
+      const list = pending();
+      if (!list.length) return;
+      saving = true;
+      if (todb) todb.disabled = true;
+      let added = 0, dup = 0, failed = false;
+      try {
+        const groups = new Map();
+        list.forEach(it => { const k = it.className + "||" + it.subject; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); });
+        for (const [k, arr] of groups) {
+          const p = k.indexOf("||"), cls = k.slice(0, p), sub = k.slice(p + 2);
+          if (CFG.firebase) { try { await cloudLoad(cls, sub); } catch (e) { /* ignore */ } }
+          itemsBump();
+          const pool = makePool(cls, sub), fresh = [], src = [];
+          arr.forEach(it => {
+            const c = normItem(Object.assign({}, it, { id: "", rel: false }));
+            if (!c || tooSimilar(pool, c, 0.5)) { skipped.add(it); dup++; return; }
+            c.src = "db"; c.seq = nextSeq();
+            pool.push({ type: c.type, tri: triOf(c) });
+            fresh.push(c); src.push(it);
+          });
+          if (fresh.length) {
+            if (await flush(fresh, { release: false })) { src.forEach(it => saved.add(it)); added += fresh.length; }
+            else failed = true;
+          }
+        }
+        const msg = (added ? `${bn(added)}টি প্রশ্ন ডেটাবেসের খসড়ায় জমা হয়েছে` : "নতুন কোনো প্রশ্ন জমা হয়নি") +
+          (dup ? ` (${bn(dup)}টি আগের প্রশ্নের সাথে মিলে যাওয়ায় বাদ)` : "") + (failed ? " — কিছু জমা ব্যর্থ, আবার চেষ্টা করুন" : "");
+        const s = document.getElementById("ai-status"); if (s) s.textContent = msg;
+        toast(msg);
+      } catch (e) {
+        const s = document.getElementById("ai-status"); if (s) s.textContent = "জমা ব্যর্থ: " + (e.message || e);
+        failed = true;
+      } finally {
+        saving = false;
+        if (todb) todb.disabled = false;
+        renderQuiet();
+        if (!failed && inAdminView() && pending().length) saveAiToDraft();   // জমা চলার সময় নতুন প্রশ্ন এলে
+      }
+    }
+
+    function sync() {
+      const adm = inAdminView();
+      if (adm && wrap.parentNode !== aiHost) { aiHost.appendChild(wrap); try { aiRenderForm(); } catch (e) { /* ignore */ } renderQuiet(); }
+      else if (!adm && wrap.parentNode !== aiView) aiView.appendChild(wrap);
+      decorate();
+    }
+    if (typeof show === "function") {
+      const _s = show;
+      show = function () { const r = _s.apply(this, arguments); try { sync(); } catch (e) { /* ignore */ } return r; };
+    }
+    if (typeof aiRenderResults === "function") {
+      const _r = aiRenderResults;
+      aiRenderResults = function () {
+        const r = _r.apply(this, arguments);
+        try { if (inAdminView()) { decorate(); if (!suppress && pending().length) saveAiToDraft(); } } catch (e) { /* ignore */ }
+        return r;
+      };
+    }
+    sync();
+  })();
+})();
+
+} catch (e) { try { window.__errs.push("autogen: " + (e && e.message || e)); window.__showErr(); } catch (e2) {} }
+});
+</script>
+</body>
+</html>
