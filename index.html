@@ -1058,9 +1058,9 @@ try {
     <p class="hint" style="margin-bottom:8px">শ্রেণি, বিষয় ও অধ্যায় লিখে শুরু চাপলে প্রশ্ন নিজে নিজে তৈরি হয়ে প্রতি ব্যাচ শেষে খসড়ায় জমা হতে থাকবে। "সব শ্রেণি" বেছে শুরু চাপলে নবম-দশম (বিজ্ঞান → ব্যবসায় শিক্ষা → মানবিক), তারপর ৮ম, ৭ম, ৬ষ্ঠ, ৫ম শ্রেণির সব বিষয় একে একে চলবে। অধ্যায়ের তালিকা AI নিজে তৈরি করে সংরক্ষণ করে রাখে। ট্যাব খোলা রাখুন। থামলে বা দৈনিক লিমিট শেষ হলে পরে আবার চালালে যেখানে থেমেছিল সেখান থেকে চলবে। AI কী ও মডেল "AI সাজেস্ট" পাতা থেকে নেওয়া হয়; কী না থাকলে লগইন করা Firebase AI।</p>
     <div class="grid2" style="margin-bottom:8px">
       <div class="field"><label for="gen-scope">কী তৈরি হবে</label><select id="gen-scope">
+        <option value="one" selected>শুধু নিচে বাছা বিষয়ের সব অধ্যায়</option>
         <option value="ch">শুধু নিচে লেখা অধ্যায় (শ্রেণি → বিষয় → অধ্যায়)</option>
-        <option value="one">নিচে বাছা বিষয়ের সব অধ্যায়</option>
-        <option value="class">নিচে বাছা শ্রেণির সব বিষয়</option>
+        <option value="class">নিচে বাছা শ্রেণির সব বিষয় (বাছা বিষয় আগে, তারপর বাকিগুলো)</option>
         <option value="all">সব শ্রেণি, সব বিষয় (৯ম-১০ম, ৮ম, ৭ম, ৬ষ্ঠ, ৫ম)</option></select></div>
       <div class="field"><label for="gen-class">শ্রেণি</label><select id="gen-class"></select></div>
       <div class="field"><label for="gen-subject">বিষয়</label><select id="gen-subject"></select></div>
@@ -1313,6 +1313,7 @@ try {
         const r = s => { const k = SSC_FIRST.indexOf(s); return k < 0 ? 100 : k; };
         subs.sort((a, b) => r(a.s) - r(b.s) || a.i - b.i);
       }
+      if (scope === "class") { const k = subs.findIndex(x => x.s === sub); if (k > 0) subs.unshift(subs.splice(k, 1)[0]); }   // বাছা বিষয় সবার আগে
       subs.forEach(x => q.push([c, x.s]));
     });
     return q;
@@ -1350,7 +1351,13 @@ try {
           if (!chapters.length) { log("   ! অধ্যায় লিখুন (বা তালিকা থেকে বাছুন)।"); stopFlag = true; break; }
           log("   অধ্যায়: " + chapters.join(" | "));
         } else if (scope === "one") {
-          chapters = fmtCh($("gen-chs").value.split("\n").map(s => s.trim()).filter(Boolean));
+          let lines = $("gen-chs").value.split("\n").map(s => s.trim()).filter(Boolean);
+          // তালিকা সংরক্ষিত নেই আর ২টির কম অধ্যায় লেখা থাকলে AI দিয়ে পূর্ণ তালিকা বানানো হয়
+          if (lines.length < 3 && !cacheGet(CH_KEY, cls + "|" + sub)) {
+            try { lines = await getChapters(cls, sub); $("gen-chs").value = lines.join("\n"); }
+            catch (e) { log("   ! " + (e.message || e)); if (isFatal(e)) { stopFlag = true; break; } }
+          }
+          chapters = fmtCh(lines);
           if (chapters.length) cacheSet(CH_KEY, cls + "|" + sub, chapters);
         } else {
           try { chapters = await getChapters(cls, sub); }
